@@ -65,9 +65,36 @@ function setupEventListeners() {
 
   const submitBtn = $("btnSubmit");
   if (submitBtn) submitBtn.addEventListener("click", saveToDealo);
+
+  const tokenInput = $("adminToken");
+  if (tokenInput) tokenInput.addEventListener("input", () => saveAdminToken(tokenInput.value));
 }
 
 let activeServerUrl = "https://dealo.yoursmarttoolkit.com";
+let adminToken = "";
+
+// The import endpoint requires an admin token (see main.py). The token is
+// the one returned by /api/auth/login; the user pastes it once here and it
+// is kept in chrome.storage.local (never sent anywhere except Dealo).
+async function loadAdminToken() {
+  try {
+    const stored = await chrome.storage.local.get("dealo_admin_token");
+    adminToken = (stored.dealo_admin_token || "").trim();
+    const input = $("adminToken");
+    if (input) input.value = adminToken;
+  } catch (e) {
+    adminToken = "";
+  }
+}
+
+async function saveAdminToken(value) {
+  adminToken = (value || "").trim();
+  try {
+    await chrome.storage.local.set({ dealo_admin_token: adminToken });
+  } catch (e) {
+    // storage unavailable — keep the token in memory for this session only
+  }
+}
 
 async function checkServerConnection() {
   const dot = $("statusDot");
@@ -99,6 +126,7 @@ async function checkServerConnection() {
 }
 
 async function initPopup() {
+  await loadAdminToken();
   await checkServerConnection();
 
   // Query current tab
@@ -199,9 +227,11 @@ async function saveToDealo() {
   btn.innerHTML = `<span>⏳</span> <span>Saving to Dealo...</span>`;
 
   try {
+    const headers = { "Content-Type": "application/json" };
+    if (adminToken) headers["X-Admin-Token"] = adminToken;
     const res = await fetch(`${activeServerUrl}/api/extension/import`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(payload)
     });
 

@@ -1,0 +1,50 @@
+# Render Blueprint for Dealo (https://dealo.yoursmarttoolkit.com/)
+#
+# Deploy from the Render dashboard: New > Blueprint > connect this repo.
+# Or create the web service by hand and copy these settings.
+#
+# CURRENT SETUP: FREE plan (by choice, until the project starts earning).
+# The free plan sleeps after 15 minutes idle (a keep-alive ping every
+# 10 minutes keeps it warm) and has NO persistent disk, so the live
+# database can be lost on any restart/redeploy — see DEPLOY.md "Free-tier
+# data safety" and download /api/backup after every working day.
+#
+# IMPORTANT — set ADMIN_PASSWORD in the Render dashboard BEFORE the first
+# deploy of the fixed code. The old hardcoded fallback password has been
+# removed: if no ADMIN_PASSWORD is set (and no password is stored in the
+# database), admin login is refused entirely.
+
+services:
+  - type: web
+    name: dealo
+    env: python
+    plan: free # free for now; upgrade to "starter" ($7/month) when ready
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    # ---------------------------------------------------------------
+    # PAID-ONLY: persistent disk — enable ONLY when upgrading to a paid
+    # instance. Render disks require a paid plan; on the free plan this
+    # block must stay commented out, and DATABASE_PATH below stays
+    # unset so the app uses ./dealo.db (ephemeral — see DEPLOY.md).
+    # To enable after upgrading: uncomment the disk block and set
+    # DATABASE_PATH to /var/data/dealo/dealo.db.
+    # ---------------------------------------------------------------
+    # disk:
+    #   name: dealo-data
+    #   mountPath: /var/data/dealo
+    #   sizeGB: 1 # $0.25/month — plenty for the SQLite database
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false # set a strong password in the Render dashboard (secret)
+      # - key: DATABASE_PATH
+      #   value: /var/data/dealo/dealo.db # paid plan + disk only (see above)
+      - key: ENABLE_DOCS
+        value: "0" # keep API docs disabled in production; "1" only for debugging
+      - key: GEMINI_API_KEY
+        sync: false # set in the Render dashboard if the AI features are used
+      - key: OLLAMA_URL
+        value: http://localhost:11434
+      - key: OLLAMA_MODEL
+        value: hermes3:8b
+      - key: PYTHON_VERSION
+        value: 3.12.3

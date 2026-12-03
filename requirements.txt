@@ -1,5 +1,8 @@
-fastapi
-uvicorn
-requests
-pydantic
-python-multipart
+# Pinned versions — tested together on Python 3.12 (Dec 2026).
+# The code uses Pydantic v2 (field_validator), so pydantic must stay >=2,<3.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+requests==2.34.2
+pydantic==2.14.4
+python-multipart==0.0.34
+slowapi==0.1.10
