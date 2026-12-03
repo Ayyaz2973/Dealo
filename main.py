@@ -10,7 +10,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
 
 BASE = Path(__file__).parent
-DB = BASE / "dealo.db"
+# Database location. Default is dealo.db next to main.py (local dev). On
+# Render, set DATABASE_PATH to a file on the persistent disk (see
+# render.yaml), otherwise every restart/redeploy resets the database to the
+# copy baked into the deploy image.
+DB = Path(os.getenv("DATABASE_PATH", BASE / "dealo.db"))
 UPLOADS = BASE / "static" / "uploads"
 UPLOADS.mkdir(parents=True, exist_ok=True)
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
@@ -21,7 +25,15 @@ ai_lock = threading.Lock()
 
 ACTIVE_ADMIN_TOKENS: dict[str, float] = {}
 
-def get_admin_password() -> str:
+def get_admin_password() -> str | None:
+    """Return the configured admin password, or None if none is configured.
+
+    Order: ADMIN_PASSWORD env var first, then the password stored in the
+    system_settings table (set via /api/auth/change-password).
+    SECURITY: there is deliberately NO hardcoded fallback password. If no
+    password is configured, logins are refused until ADMIN_PASSWORD is set
+    (Render dashboard) or a password is stored in the database.
+    """
     pwd = os.getenv("ADMIN_PASSWORD", "").strip()
     if pwd:
         return pwd
@@ -32,7 +44,7 @@ def get_admin_password() -> str:
                 return str(row["value"]).strip()
     except Exception:
         pass
-    return "dealo786"
+    return None
 
 
 def create_admin_token() -> str:
@@ -75,15 +87,54 @@ RULE = ("\n\nLAZMI QAWAID: Sirf Roman Urdu mein likhein (English alphabets mein 
         "Jo cheez data mein nahi, uska zikr na karein. Jawab chhota rakhein.")
 
 from fastapi.middleware.cors import CORSMiddleware
+from urllib.parse import urlparse
+from slowapi import Limiter
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
-app = FastAPI(title="Dealo - Property Manager")
+# API docs (/docs, /redoc, /openapi.json) are disabled by default. Enable them
+# only for local debugging with ENABLE_DOCS=1 — never in production.
+_DOCS_ENABLED = os.getenv("ENABLE_DOCS", "").strip() == "1"
+
+app = FastAPI(
+    title="Dealo - Property Manager",
+    docs_url="/docs" if _DOCS_ENABLED else None,
+    redoc_url="/redoc" if _DOCS_ENABLED else None,
+    openapi_url="/openapi.json" if _DOCS_ENABLED else None,
+)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=[
+        "https://dealo.yoursmarttoolkit.com",
+        "http://127.0.0.1:8000",
+        "http://localhost:8000",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+def _client_ip(request: Request) -> str:
+    """Best-effort client IP, honouring X-Forwarded-For behind Render/Cloudflare."""
+    xff = request.headers.get("x-forwarded-for")
+    if xff:
+        return xff.split(",")[0].strip()
+    return get_remote_address(request)
+
+
+# Rate limiting (in-memory, per client IP). Login is deliberately strict;
+# public forms are capped so they cannot be spammed or used to burn AI quota.
+limiter = Limiter(key_func=_client_ip)
+app.state.limiter = limiter
+
+
+@app.exception_handler(RateLimitExceeded)
+async def _rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Bohat ziada requests — thori der baad dobara koshish karein."},
+    )
 
 PUBLIC_ROUTES = {
     ("/", "GET"),
@@ -114,12 +165,7 @@ PUBLIC_ROUTES = {
     ("/api/demo-info", "HEAD"),
     ("/api/extension/status", "GET"),
     ("/api/extension/status", "HEAD"),
-    ("/api/extension/import", "POST"),
     ("/api/download/extension", "GET"),
-    ("/openapi.json", "GET"),
-    ("/openapi.json", "HEAD"),
-    ("/docs", "GET"),
-    ("/redoc", "GET"),
 }
 
 @app.middleware("http")
@@ -135,8 +181,10 @@ async def admin_auth_middleware(request: Request, call_next):
     if (path, method) in PUBLIC_ROUTES:
         return await call_next(request)
 
-    # Allow public property detail viewing (GET /api/properties/123)
-    if method == "GET" and (path.startswith("/api/properties/") or path.startswith("/api/share/property/")):
+    # Allow public property detail viewing (GET /api/properties/123).
+    # NOTE: /api/share/* endpoints are NOT public — they return private
+    # customer/tenant phone numbers, so they require an admin token.
+    if method == "GET" and path.startswith("/api/properties/"):
         return await call_next(request)
 
     # For all other /api/* endpoints, verify admin token!
@@ -160,12 +208,42 @@ async def admin_auth_middleware(request: Request, call_next):
     return await call_next(request)
 
 
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    # The frontend uses inline scripts/styles, Google Fonts and Leaflet from
+    # unpkg, plus map tiles from OpenStreetMap/ArcGIS — the policy allows
+    # exactly those sources and nothing else.
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://unpkg.com; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; "
+        "font-src 'self' https://fonts.gstatic.com; "
+        "img-src 'self' data: https:; "
+        "connect-src 'self'; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    )
+    return response
+
+
 class LoginReq(BaseModel):
     password: str
 
 @app.post("/api/auth/login")
-def auth_login(req: LoginReq, response: Response):
+@limiter.limit("5/minute")
+def auth_login(request: Request, req: LoginReq, response: Response):
     expected = get_admin_password()
+    if expected is None:
+        # No admin password is configured at all — refuse logins instead of
+        # accepting any default. Set ADMIN_PASSWORD in the Render dashboard.
+        raise HTTPException(401, "Admin password set nahi hai. Pehle ADMIN_PASSWORD env var set karein.")
     if req.password.strip() != expected:
         raise HTTPException(401, "Ghalat Password! Please check your Admin PIN/Password.")
 
@@ -174,9 +252,9 @@ def auth_login(req: LoginReq, response: Response):
         key="dealo_admin_token",
         value=token,
         max_age=7 * 86400,
-        httponly=False,
+        httponly=True,
         samesite="lax",
-        secure=False
+        secure=True
     )
     return {
         "ok": True,
@@ -219,6 +297,8 @@ class ChangePasswordReq(BaseModel):
 @app.post("/api/auth/change-password")
 def change_admin_password(req: ChangePasswordReq, request: Request):
     current = get_admin_password()
+    if current is None:
+        raise HTTPException(400, "Admin password set nahi hai. Pehle ADMIN_PASSWORD env var set karein.")
     if req.old_password.strip() != current:
         raise HTTPException(400, "Purana password durust nahi hai.")
     new_pwd = req.new_password.strip()
@@ -245,7 +325,8 @@ class PublicInquiryReq(BaseModel):
     notes: str = ""
 
 @app.post("/api/inquiry")
-def submit_public_inquiry(req: PublicInquiryReq):
+@limiter.limit("10/hour")
+def submit_public_inquiry(request: Request, req: PublicInquiryReq):
     name = req.name.strip()
     phone = req.phone.strip()
     if not name or not phone:
@@ -472,7 +553,9 @@ def init_db():
         if "is_demo" not in cols:
             con.execute("ALTER TABLE properties ADD COLUMN is_demo INTEGER DEFAULT 0")
         con.execute("UPDATE properties SET status='sold' WHERE status='closed'")
-        con.execute("INSERT INTO system_settings(key, value) VALUES('admin_password', 'dealo786') ON CONFLICT(key) DO NOTHING")
+        # NOTE: no default admin password is seeded here on purpose. The
+        # admin password must come from the ADMIN_PASSWORD env var or be set
+        # via /api/auth/change-password; otherwise logins are refused.
 
         # Seed default team members & commission deals if empty
         t_count = con.execute("SELECT count(*) FROM team_members").fetchone()[0]
@@ -2966,7 +3049,7 @@ def execute_ai_manager_command(req: ManagerCommandReq):
             "---\n\n"
             "#### 🚀 4. ابھی لائیو ڈیمو ٹیسٹ کریں یا ذاتی سیشن بُک کریں:\n\n"
             "- 🌐 **آن لائن لائیو پورٹل:** [https://dealo.yoursmarttoolkit.com/](https://dealo.yoursmarttoolkit.com/)\n"
-            "- 🔑 **ڈیلر ایڈمن پن (PIN):** `dealo786` درج کر کے فوری کمانڈ سینٹر دیکھیں۔\n"
+            "- 🔑 **ایڈمن لاگ ان:** اپنا ایڈمن پاس ورڈ درج کر کے فوری کمانڈ سینٹر دیکھیں۔\n"
             "- 📞 **آن سائٹ یا زوم ڈیمو بُک کریں:** بانی **Ayyaz Haider Kayani** سے واٹس ایپ پر رابطہ کریں: [0321-5873665](https://wa.me/923215873665?text=Assalam-o-Alaikum,%20mujhe%20Dealo%20PropTech%20OS%20agency%20software%20k%20demo%20aur%20pricing%20k%20baray%20mein%20maloomat%20chahiye.)\n"
         )
 
@@ -3254,6 +3337,63 @@ def download_extension():
     )
 
 
+ALLOWED_IMAGE_HOSTS = (
+    "dealo.yoursmarttoolkit.com",
+    "zameen.com",
+    "olx.com.pk",
+    "graana.com",
+)
+MAX_LISTING_IMAGE_BYTES = 5 * 1024 * 1024
+_IMAGE_EXT_BY_TYPE = {
+    "image/jpeg": ".jpg",
+    "image/png": ".png",
+    "image/webp": ".webp",
+    "image/gif": ".gif",
+}
+
+
+def _download_listing_image(image_url: str) -> str:
+    """Download a listing image from an allowlisted portal host.
+
+    Returns the saved filename, or "" when the URL is not allowed, the
+    response is not an image, or the download exceeds 5 MB. The host
+    allowlist stops the server being used to fetch arbitrary URLs (SSRF);
+    the size cap and content-type check stop oversized/non-image uploads.
+    """
+    parsed = urlparse(image_url)
+    if parsed.scheme not in ("http", "https"):
+        return ""
+    host = (parsed.hostname or "").lower()
+    if not host or not any(host == h or host.endswith("." + h) for h in ALLOWED_IMAGE_HOSTS):
+        return ""
+    r = requests.get(
+        image_url,
+        timeout=8.0,
+        stream=True,
+        headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"},
+    )
+    if r.status_code != 200:
+        return ""
+    content_type = (r.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+    ext = _IMAGE_EXT_BY_TYPE.get(content_type)
+    if not ext:
+        return ""
+    buf = io.BytesIO()
+    total = 0
+    for chunk in r.iter_content(chunk_size=65536):
+        if not chunk:
+            continue
+        total += len(chunk)
+        if total > MAX_LISTING_IMAGE_BYTES:
+            return ""
+        buf.write(chunk)
+    if total <= 1000:
+        return ""
+    fname = f"clipper_{int(time.time())}_{secrets.token_hex(3)}{ext}"
+    (UPLOADS / fname).write_bytes(buf.getvalue())
+    return fname
+
+
 @app.post("/api/extension/import")
 def import_from_extension(req: ExtensionImportReq):
     soc = req.society.strip()
@@ -3276,20 +3416,9 @@ def import_from_extension(req: ExtensionImportReq):
     image_filename = ""
     if req.image_url and req.image_url.startswith("http"):
         try:
-            import time, uuid
-            r = requests.get(req.image_url, timeout=4.0, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
-            if r.status_code == 200 and len(r.content) > 1000:
-                ext = ".jpg"
-                if ".png" in req.image_url.lower():
-                    ext = ".png"
-                elif ".webp" in req.image_url.lower():
-                    ext = ".webp"
-                fname = f"clipper_{int(time.time())}_{uuid.uuid4().hex[:6]}{ext}"
-                out_path = UPLOADS / fname
-                out_path.write_bytes(r.content)
-                image_filename = fname
+            image_filename = _download_listing_image(req.image_url)
         except Exception:
-            pass
+            image_filename = ""
 
     lat, lng = get_society_coords(soc)
     title = req.title.strip() or f"{size_m:g} Marla {ptype.title()} in {soc}"
@@ -3990,7 +4119,8 @@ def get_analytics():
 # PRIORITY 7: URDU VOICE COMMANDS (NATURAL VOICE ASSISTANT)
 # ============================================================================
 @app.post("/api/voice-command")
-def parse_voice_command(v: VoiceCommandReq):
+@limiter.limit("10/hour")
+def parse_voice_command(request: Request, v: VoiceCommandReq):
     cmd = v.command.strip()
     cmd_lower = cmd.lower()
 
@@ -4123,7 +4253,6 @@ def get_demo_info():
         "founder": "Ayyaz Haider Kayani",
         "phone": "0321-5873665",
         "whatsapp_url": "https://wa.me/923215873665?text=Assalam-o-Alaikum,%20mujhe%20Dealo%20PropTech%20OS%20agency%20software%20k%20demo%20aur%20pricing%20k%20baray%20mein%20maloomat%20chahiye.",
-        "admin_pin": "dealo786",
         "coverage": ["DHA Islamabad", "Bahria Town Rawalpindi", "Jinnah Garden", "Soan Garden", "PWD", "G-13", "B-17", "Gulberg Greens"],
         "speech_narration_ur": (
             "السلام علیکم! Dealo PropTech OS میں خوش آمدید۔ "

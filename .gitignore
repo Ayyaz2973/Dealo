@@ -6,7 +6,20 @@ __pycache__/
 env/
 venv/
 .venv/
-dealo.db-shm
-dealo.db-wal
 .DS_Store
 Thumbs.db
+
+# Databases and backups — live business data is never committed.
+# (dealo.db was previously tracked; it has been untracked with
+# `git rm --cached dealo.db`. Its history is left as-is.)
+*.db
+*.db-shm
+*.db-wal
+dealo_backup.db
+
+# Secrets and local config
+.env
+
+# Uploaded listing photos are user data, not source code.
+static/uploads/*
+!static/uploads/.gitkeep

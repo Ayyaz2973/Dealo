@@ -9811,27 +9811,12 @@ function stopDemoVoice() {
 }
 
 async function launchInteractiveDemoMode() {
-  try {
-    showToast(lang === "ur" ? "ڈیمو موڈ فعال کیا جا رہا ہے..." : "Activating interactive demo mode...");
-    const res = await api("/api/auth/login", "POST", { password: "dealo786" });
-    localStorage.setItem("dealo_admin_token", res.token);
-    closeLiveDemoModal();
-    setAdminMode(true);
-    showToast(lang === "ur" ? "✨ لائیو کمانڈ سینٹر ڈیمو موڈ فعال ہو گیا!" : "✨ Live Command Center demo mode activated!");
-    render();
-    try {
-      const emps = await api("/api/employees");
-      if ($("ekey")) $("ekey").innerHTML = Object.entries(emps).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
-    } catch (e) {}
-    initBotPresets();
-    loadBotTasks();
-    await refreshAiStatus();
-    loadAnalytics();
-    loadTeamData();
-    go("emp");
-  } catch (err) {
-    alert("Demo login error: " + (err.message || err));
-  }
+  // Demo mode no longer auto-logs in: the old version used a hardcoded
+  // password, which was removed for security. Ask for the admin password
+  // in the login box instead — after login the Command Center opens.
+  closeLiveDemoModal();
+  openAdminLoginModal();
+  showToast(lang === "ur" ? "ایڈمن پاس ورڈ درج کریں — کمانڈ سینٹر کھل جائے گا۔" : "Enter the admin password to open the Command Center.");
 }
 
 function togglePwdVisibility() {

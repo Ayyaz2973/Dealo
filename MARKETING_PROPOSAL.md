@@ -248,7 +248,7 @@ Dealo offers three transparent licensing packages tailored to independent broker
 | مرحلہ | آئٹم (Checklist Item) | اسٹیٹس |
 |:---:|---|:---:|
 | 1 | لیپ ٹاپ پر `https://dealo.yoursmarttoolkit.com/` اوپن ہو اور انٹرنیٹ کنکشن فعال ہو | [ ] |
-| 2 | ایڈمن پورٹل کا پن `dealo786` درج کر کے لاگ ان موڈ تصدیق شدہ ہو | [ ] |
+| 2 | اپنا ایڈمن پاس ورڈ درج کر کے لاگ ان موڈ تصدیق شدہ ہو | [ ] |
 | 3 | ایک یا دو اصلی واٹس ایپ ڈیلر میسجز کاپی کر کے تیار رکھے ہوں | [ ] |
 | 4 | مائیکروفون ٹیسٹ ہو تاکہ وائس کمانڈ (*"سرمد، سوہان گارڈن 5 مرلہ دکھاؤ"*) چلا سکیں | [ ] |
 | 5 | آؤٹ بکس میں 1-کلک WhatsApp سینڈ کا لائیو مظاہرہ ڈیلر کے سامنے دکھائیں | [ ] |
@@ -263,7 +263,7 @@ Dealo offers three transparent licensing packages tailored to independent broker
 - **فون / واٹس ایپ:** [0321-5873665](https://wa.me/923215873665)
 - **ای میل:** [yazi73@gmail.com](mailto:yazi73@gmail.com)
 - **لائیو ڈیمو پورٹل:** [https://dealo.yoursmarttoolkit.com/](https://dealo.yoursmarttoolkit.com/)
-- **کمانڈ سینٹر ڈیفالٹ پن (ایڈمن لاگ ان):** `dealo786`
+- **کمانڈ سینٹر لاگ ان:** اپنا ایڈمن پاس ورڈ (Render پر `ADMIN_PASSWORD` کے طور پر سیٹ کیا ہوا)
 - **دفتر / کوریج زون:** اسلام آباد اور راولپنڈی (DHA، بحریہ ٹاؤن، سوہان گارڈن، PWD، G-13، B-17)
 
 ---

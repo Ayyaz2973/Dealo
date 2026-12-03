@@ -276,9 +276,18 @@
       inner.innerHTML = `<span>⏳</span> <span>Saving to Dealo...</span>`;
 
       try {
+        let adminToken = "";
+        try {
+          const stored = await chrome.storage.local.get("dealo_admin_token");
+          adminToken = (stored.dealo_admin_token || "").trim();
+        } catch (e) {
+          adminToken = "";
+        }
+        const headers = { "Content-Type": "application/json" };
+        if (adminToken) headers["X-Admin-Token"] = adminToken;
         const res = await fetch("http://127.0.0.1:8000/api/extension/import", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers,
           body: JSON.stringify(data)
         });
 
