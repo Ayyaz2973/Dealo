@@ -4471,9 +4471,6 @@ Allow: /
 User-agent: *
 Allow: /
 Disallow: /api/
-Allow: /api/properties
-Allow: /api/societies
-Allow: /api/demo-info
 
 Sitemap: https://dealo.yoursmarttoolkit.com/sitemap.xml
 """

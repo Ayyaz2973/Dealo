@@ -6482,7 +6482,7 @@ function updateMapMarkers(data) {
         iconAnchor: [42, 15]
       });
 
-      const imgUrl = p.image ? `/static/uploads/${p.image}` : "/static/ayyaz.jpg";
+      const imgUrl = p.image ? "/static/uploads/" + p.image : "/static/ayyaz.jpg";
       const popupContent = `
         <div style="min-width:220px;font-family:inherit;line-height:1.4">
           <img src="${imgUrl}" style="width:100%;height:110px;object-fit:cover;border-radius:8px;margin-bottom:8px">
@@ -6513,7 +6513,7 @@ function renderMapSidebar(data) {
   }
 
   container.innerHTML = data.map(p => {
-    const imgUrl = p.image ? `/static/uploads/${p.image}` : "/static/ayyaz.jpg";
+    const imgUrl = p.image ? "/static/uploads/" + p.image : "/static/ayyaz.jpg";
     const coords = getPropCoords(p);
     return `
       <div class="dealo-mini-item" onclick="focusPropertyOnMap(${p.id}, ${coords[0]}, ${coords[1]})">
@@ -6687,7 +6687,7 @@ function renderPropertyCards(data) {
   container.innerHTML = data.map(p => {
     const isSale = p.kind === "sale";
     const isAvail = (p.status || "available") === "available";
-    const imgUrl = p.image ? `/static/uploads/${p.image}` : "/static/ayyaz.jpg";
+    const imgUrl = p.image ? "/static/uploads/" + p.image : "/static/ayyaz.jpg";
     
     return `
       <div class="prop-card">
@@ -6778,7 +6778,7 @@ function renderPropertyTable(data) {
   </tr></thead><tbody>
   ${data.map(r => {
     const st = r.status || "available";
-    const imgUrl = r.image ? `/static/uploads/${r.image}` : "";
+    const imgUrl = r.image ? "/static/uploads/" + r.image : "";
     return `<tr>
       <td><strong>#${r.id}</strong></td>
       <td>${imgUrl ? `<img class="thumb" src="${imgUrl}" onclick="zoomImg('${imgUrl}')">` : '<span class="muted">-</span>'}</td>
@@ -6963,7 +6963,7 @@ function openPropDetailModal(id) {
 
   $("detailTitle").textContent = p.title || `${p.size_marla} Marla ${p.ptype} in ${p.society}`;
   
-  const imgUrl = p.image ? `/static/uploads/${p.image}` : "/static/ayyaz.jpg";
+  const imgUrl = p.image ? "/static/uploads/" + p.image : "/static/ayyaz.jpg";
   $("detailImg").src = imgUrl;
   $("detailPrice").textContent = fmtMoney(p.price);
   
@@ -7240,7 +7240,7 @@ async function showMatch() {
             <td><input type="checkbox" class="msel" value="${p.id}" checked></td>
             <td><span class="badge badge-score">${p.score}%</span></td>
             <td>#${p.id}</td>
-            <td>${p.image ? `<img class="thumb" src="/static/uploads/${p.image}" onclick="zoomImg('/static/uploads/${p.image}')">` : '<span class="muted">-</span>'}</td>
+            <td>${p.image ? `<img class="thumb" src="/static/uploads/` + p.image + `" onclick="zoomImg('/static/uploads/` + p.image + `')">` : '<span class="muted">-</span>'}</td>
             <td><strong>${esc(p.society)}</strong></td>
             <td>${esc(p.ptype)}</td>
             <td>${p.size_marla} m</td>
