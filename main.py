@@ -3049,7 +3049,7 @@ def execute_ai_manager_command(req: ManagerCommandReq):
             "---\n\n"
             "#### 🚀 4. ابھی لائیو ڈیمو ٹیسٹ کریں یا ذاتی سیشن بُک کریں:\n\n"
             "- 🌐 **آن لائن لائیو پورٹل:** [https://dealo.yoursmarttoolkit.com/](https://dealo.yoursmarttoolkit.com/)\n"
-            "- 🔑 **ڈیلر ایڈمن پن (PIN):** `dealo786` درج کر کے فوری کمانڈ سینٹر دیکھیں۔\n"
+            "- 🔑 **ایڈمن لاگ ان:** اپنا ایڈمن پاس ورڈ درج کر کے فوری کمانڈ سینٹر دیکھیں۔\n"
             "- 📞 **آن سائٹ یا زوم ڈیمو بُک کریں:** بانی **Ayyaz Haider Kayani** سے واٹس ایپ پر رابطہ کریں: [0321-5873665](https://wa.me/923215873665?text=Assalam-o-Alaikum,%20mujhe%20Dealo%20PropTech%20OS%20agency%20software%20k%20demo%20aur%20pricing%20k%20baray%20mein%20maloomat%20chahiye.)\n"
         )
 
