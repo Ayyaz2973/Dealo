@@ -147,6 +147,8 @@ PUBLIC_ROUTES = {
     ("/tools", "HEAD"),
     ("/tools/", "GET"),
     ("/tools/", "HEAD"),
+    ("/tools/area-converter", "GET"),
+    ("/tools/area-converter", "HEAD"),
     ("/api/properties", "GET"),
     ("/api/properties", "HEAD"),
     ("/api/societies", "GET"),
@@ -174,7 +176,7 @@ async def admin_auth_middleware(request: Request, call_next):
     method = request.method
 
     # Allow static files, root, /tools, sitemap, robots, and society SEO landing pages
-    if path in ("/", "/tools", "/tools/", "/sitemap.xml", "/robots.txt") or path.startswith("/static/") or path.startswith("/society/"):
+    if path in ("/", "/tools", "/tools/", "/tools/area-converter", "/sitemap.xml", "/robots.txt") or path.startswith("/static/") or path.startswith("/society/"):
         return await call_next(request)
 
     # Allow explicit public endpoints
@@ -4421,6 +4423,49 @@ def tools_landing():
     return HTMLResponse(content=html)
 
 
+@app.api_route("/tools/area-converter", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def area_converter():
+    index_path = BASE / "static" / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="index.html not found")
+    html = index_path.read_text(encoding="utf-8")
+    seo_title = "Area Converter Pakistan — Marla to Square Feet, Kanal to Marla, Acre Converter | Dealo PropTech OS"
+    seo_desc = "Free area converter Pakistan: convert marla to square feet, kanal to marla, square yard to marla, acre to kanal and square feet. 1 marla = 272.25 sq ft, 1 kanal = 20 marla, 1 acre = 8 kanal. For Islamabad & Rawalpindi property buyers, sellers and dealers."
+    seo_keywords = "area converter Pakistan, marla to square feet, kanal to marla, marla to kanal, square feet to marla, acre to kanal, kanal to square feet, square yard to marla, marla converter Pakistan, plot area converter"
+
+    html = re.sub(r"<title>.*?</title>", f"<title>{seo_title}</title>", html, count=1)
+    html = re.sub(r'<meta name="description" content=".*?">', f'<meta name="description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta name="keywords" content=".*?">', f'<meta name="keywords" content="{seo_keywords}">', html, count=1)
+    html = re.sub(r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{seo_title}">', html, count=1)
+    html = re.sub(r'<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta property="og:url" content=".*?">', '<meta property="og:url" content="https://dealo.yoursmarttoolkit.com/tools/area-converter">', html, count=1)
+
+    head_inject = """  <link rel="canonical" href="https://dealo.yoursmarttoolkit.com/tools/area-converter" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+"""
+    html = html.replace("<head>", f"<head>\n{head_inject}", 1)
+
+    # Server-render the tools tab AND the area converter pane as VISIBLE
+    # immediately so search engines see the converter without waiting on JS
+    html = html.replace('<section class="panel on" id="p-props">', '<section class="panel" id="p-props">')
+    html = html.replace('<section class="panel" id="p-tools">', '<section class="panel on" id="p-tools">')
+    html = html.replace('id="pubTabBtn_props" class="pub-nav-btn active-pub-tab"', 'id="pubTabBtn_props" class="pub-nav-btn"')
+    html = html.replace('id="pubTabBtn_tools" class="pub-nav-btn"', 'id="pubTabBtn_tools" class="pub-nav-btn active-pub-tab"')
+    html = html.replace('<div id="toolPane_fbr" class="tool-pane">', '<div id="toolPane_fbr" class="tool-pane" style="display:none">')
+    html = html.replace('<div id="toolPane_area" class="tool-pane" style="display:none">', '<div id="toolPane_area" class="tool-pane" style="display:block">')
+    html = html.replace('id="toolSubBtn_fbr" class="tool-subnav-btn active-tool-subnav"', 'id="toolSubBtn_fbr" class="tool-subnav-btn"')
+    html = html.replace('id="toolSubBtn_area" class="tool-subnav-btn"', 'id="toolSubBtn_area" class="tool-subnav-btn active-tool-subnav"')
+
+    inject_script = """
+    <script>
+      cur = 'tools';
+      if (typeof switchToolSubTab === 'function') switchToolSubTab('area');
+    </script>
+    """
+    html = html.replace("</body>", f"{inject_script}\n</body>")
+    return HTMLResponse(content=html)
+
+
 @app.api_route("/society/{slug}", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def society_landing(slug: str):
     info = SOCIETIES_SEO.get(slug.lower().strip())
@@ -4484,6 +4529,12 @@ def sitemap():
   </url>""",
         """  <url>
     <loc>https://dealo.yoursmarttoolkit.com/tools</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        """  <url>
+    <loc>https://dealo.yoursmarttoolkit.com/tools/area-converter</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

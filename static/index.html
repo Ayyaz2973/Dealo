@@ -2930,7 +2930,7 @@ function parseWhatsappListing() {
         </div>
       </div>
 
-      <!-- SUB-NAVIGATION BAR (6 TOOLS) -->
+      <!-- SUB-NAVIGATION BAR (7 TOOLS) -->
       <div style="display:flex;gap:8px;margin-top:20px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none">
         <button id="toolSubBtn_fbr" class="tool-subnav-btn active-tool-subnav" onclick="switchToolSubTab('fbr')">
           🏛️ 1. FBR ٹیکس 2026-27 (236C / 236K)
@@ -2949,6 +2949,9 @@ function parseWhatsappListing() {
         </button>
         <button id="toolSubBtn_formatter" class="tool-subnav-btn" onclick="switchToolSubTab('formatter')">
           💬 6. واٹس ایپ را میسج فارمیٹر
+        </button>
+        <button id="toolSubBtn_area" class="tool-subnav-btn" onclick="switchToolSubTab('area')">
+          📏 7. ایریا کنورٹر (Area Converter)
         </button>
       </div>
     </div>
@@ -3595,6 +3598,126 @@ function parseWhatsappListing() {
           <button type="button" class="pri" onclick="openLiveDemoModal()" style="font-size:0.82rem;font-weight:800;padding:8px 16px;border-radius:8px">
             ⚡ Dealo لائیو ڈیمو دیکھیں
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOL 7: AREA CONVERTER (Marla / Kanal / Sq Ft / Sq Yard / Acre) -->
+    <div id="toolPane_area" class="tool-pane" style="display:none">
+      <div class="tool-card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="margin:0;font-size:1.2rem;font-weight:900;color:var(--text-main);display:flex;align-items:center;gap:8px">
+              <span>📏</span> <span>ایریا کنورٹر پاکستان — مرلہ، کنال، مربع فٹ، گز، ایکڑ (Area Converter Pakistan)</span>
+            </h3>
+            <span style="font-size:0.8rem;color:var(--text-muted)">Marla to square feet, kanal to marla, square yard to marla — پلاٹ کا رقبہ ایک یونٹ سے دوسرے یونٹ میں فوری تبدیل کریں</span>
+          </div>
+          <span class="badge" style="background:#eff6ff;color:#1e40af;font-weight:800;font-size:0.8rem">
+            🔄 فوری دو طرفہ کنورژن
+          </span>
+        </div>
+
+        <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7;margin:0 0 16px 0">
+          پاکستان میں پراپرٹی کا رقبہ مرلہ، کنال، مربع فٹ، مربع گز اور ایکڑ میں ناپا جاتا ہے۔ یہ مفت <strong>area converter Pakistan</strong> کسی بھی یونٹ میں قیمت ڈال کر باقی تمام یونٹ فوری دکھاتا ہے — مثلاً <strong>marla to square feet</strong> (1 مرلہ = 272.25 مربع فٹ)، <strong>kanal to marla</strong> (1 کنال = 20 مرلہ)، اور ایکڑ سے کنال تک۔ اسلام آباد اور راولپنڈی کے خریدار، سیلر اور ڈیلرز پلاٹ کا سائز جانچنے کے لیے اسے استعمال کرتے ہیں۔
+        </p>
+
+        <!-- Quick Presets -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+          <span style="font-size:0.82rem;font-weight:800;color:var(--text-muted)">تیز رفتار سائز:</span>
+          <button type="button" class="tool-chip-btn" onclick="setAreaPreset(5)">5 مرلہ</button>
+          <button type="button" class="tool-chip-btn" onclick="setAreaPreset(7)">7 مرلہ</button>
+          <button type="button" class="tool-chip-btn active-chip" onclick="setAreaPreset(10)">10 مرلہ</button>
+          <button type="button" class="tool-chip-btn" onclick="setAreaPreset(20)">1 کنال</button>
+        </div>
+
+        <!-- Dynamic Conversion Grid -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;margin-bottom:20px">
+          <div style="background:var(--surface);border:1.5px solid var(--primary);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--primary);display:block;margin-bottom:4px">📐 مرلہ (Marla):</span>
+            <input type="number" id="aConv_marla" value="10" step="0.25" oninput="calcAreaFrom('marla')" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-hover)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🏡 کنال (Kanal = 20 Marla):</span>
+            <input type="number" id="aConv_kanal" value="0.5" step="0.05" oninput="calcAreaFrom('kanal')" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📏 مربع فٹ (Square Feet):</span>
+            <input type="number" id="aConv_sqft" value="2722.5" step="1" oninput="calcAreaFrom('sqft')" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📐 اسکوائر یارڈز / گز (Sq Yard):</span>
+            <input type="number" id="aConv_gazz" value="302.5" step="0.5" oninput="calcAreaFrom('gazz')" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🌾 ایکڑ (Acre = 8 Kanal):</span>
+            <input type="number" id="aConv_acre" value="0.0625" step="0.01" oninput="calcAreaFrom('acre')" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📜 سرسائی (Sarsahi = 1/9 Marla):</span>
+            <input type="number" id="aConv_sarsahi" value="90" step="1" oninput="calcAreaFrom('sarsahi')" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+        </div>
+
+        <!-- Standard Note -->
+        <div style="background:var(--surface-hover);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:16px">
+          <strong style="font-size:0.85rem;color:var(--text-main);display:block;margin-bottom:6px">📌 کون سا مرلہ اسٹینڈرڈ استعمال ہوا ہے؟</strong>
+          <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.6;margin:0">
+            یہ کنورٹر سرکاری ریونیو / پٹوار اسٹینڈرڈ استعمال کرتا ہے: <strong>1 مرلہ = 272.25 مربع فٹ</strong>، 1 کنال = 20 مرلہ = 5,445 مربع فٹ، 1 ایکڑ = 8 کنال = 43,560 مربع فٹ۔ البتہ DHA، بحریہ ٹاؤن اور گلبرگ میں مرلہ 225 مربع فٹ اور CDA سیکٹرز میں 250 مربع فٹ کا ہوتا ہے — سوسائٹی کے حساب سے فرق دیکھنے کے لیے ہمارا ملٹی اسٹینڈرڈ مرلہ کنورٹر استعمال کریں:
+          </p>
+          <button type="button" class="tool-chip-btn" style="margin-top:10px" onclick="switchToolSubTab('marla')">📐 ملٹی اسٹینڈرڈ مرلہ کنورٹر کھولیں (225 / 250 / 272.25)</button>
+        </div>
+
+        <!-- Quick Reference Table -->
+        <div style="background:var(--surface-hover);border:1px solid var(--border);border-radius:10px;padding:14px;overflow-x:auto">
+          <strong style="font-size:0.85rem;color:var(--text-main);display:block;margin-bottom:8px">📊 عام پلاٹ سائز — فوری حوالہ (272.25 Sq Ft Marla):</strong>
+          <table style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:center">
+            <thead>
+              <tr style="background:var(--surface);border-bottom:2px solid var(--border)">
+                <th style="padding:8px">پلاٹ سائز</th>
+                <th style="padding:8px">مربع فٹ</th>
+                <th style="padding:8px">مربع گز</th>
+                <th style="padding:8px">کنال</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:8px;font-weight:800">5 مرلہ</td>
+                <td>1,361.25</td>
+                <td>151.25</td>
+                <td>0.25</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:8px;font-weight:800">7 مرلہ</td>
+                <td>1,905.75</td>
+                <td>211.75</td>
+                <td>0.35</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:8px;font-weight:800">10 مرلہ</td>
+                <td>2,722.50</td>
+                <td>302.50</td>
+                <td>0.50</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:8px;font-weight:800">1 کنال (20 مرلہ)</td>
+                <td>5,445</td>
+                <td>605</td>
+                <td>1</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:8px;font-weight:800">2 کنال (40 مرلہ)</td>
+                <td>10,890</td>
+                <td>1,210</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td style="padding:8px;font-weight:800">1 ایکڑ (160 مرلہ)</td>
+                <td>43,560</td>
+                <td>4,840</td>
+                <td>8</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -9939,7 +10062,7 @@ let marlaSqFtStandard = 225; // 225 (DHA/Bahria/Gulberg/B-17), 250 (CDA), 272.25
 
 function switchToolSubTab(tabName) {
   currentToolSubTab = tabName;
-  const tabs = ["fbr", "marla", "transfer", "construction", "installment", "formatter"];
+  const tabs = ["fbr", "marla", "transfer", "construction", "installment", "formatter", "area"];
   tabs.forEach(t => {
     const btn = $("toolSubBtn_" + t);
     const pane = $("toolPane_" + t);
@@ -9951,6 +10074,7 @@ function switchToolSubTab(tabName) {
   else if (tabName === "transfer") calcSocietyTransfer();
   else if (tabName === "construction") calcConstructionCost();
   else if (tabName === "installment") calcInstallmentSchedule();
+  else if (tabName === "area") calcAreaFrom("marla");
 }
 
 function formatPKR(num) {
@@ -10119,6 +10243,53 @@ function calcMarlaFrom(source) {
   if (source !== "gazz" && $("mConv_gazz")) $("mConv_gazz").value = parseFloat(gazz.toFixed(2));
   if (source !== "acre" && $("mConv_acre")) $("mConv_acre").value = parseFloat(acre.toFixed(5));
   if (source !== "sarsahi" && $("mConv_sarsahi")) $("mConv_sarsahi").value = parseFloat(sarsahi.toFixed(2));
+}
+
+// 7. AREA CONVERTER (Standard Revenue Marla = 272.25 Sq Ft)
+// 1 marla = 272.25 sq ft | 1 kanal = 20 marla = 5,445 sq ft
+// 1 sq yard = 9 sq ft | 1 acre = 8 kanal = 43,560 sq ft | 1 sarsahi = 1/9 marla
+const AREA_MARLA_SQFT = 272.25;
+function calcAreaFrom(source) {
+  let sqft = 0;
+  if (source === "marla") {
+    const m = parseFloat($("aConv_marla").value) || 0;
+    sqft = m * AREA_MARLA_SQFT;
+  } else if (source === "kanal") {
+    const k = parseFloat($("aConv_kanal").value) || 0;
+    sqft = k * 20 * AREA_MARLA_SQFT;
+  } else if (source === "sqft") {
+    sqft = parseFloat($("aConv_sqft").value) || 0;
+  } else if (source === "gazz") {
+    const g = parseFloat($("aConv_gazz").value) || 0;
+    sqft = g * 9;
+  } else if (source === "acre") {
+    const ac = parseFloat($("aConv_acre").value) || 0;
+    sqft = ac * 43560;
+  } else if (source === "sarsahi") {
+    const s = parseFloat($("aConv_sarsahi").value) || 0;
+    sqft = (s * AREA_MARLA_SQFT) / 9;
+  }
+
+  const marla = sqft / AREA_MARLA_SQFT;
+  const kanal = marla / 20;
+  const gazz = sqft / 9;
+  const acre = sqft / 43560;
+  const sarsahi = marla * 9;
+
+  if (source !== "marla" && $("aConv_marla")) $("aConv_marla").value = parseFloat(marla.toFixed(4));
+  if (source !== "kanal" && $("aConv_kanal")) $("aConv_kanal").value = parseFloat(kanal.toFixed(4));
+  if (source !== "sqft" && $("aConv_sqft")) $("aConv_sqft").value = parseFloat(sqft.toFixed(2));
+  if (source !== "gazz" && $("aConv_gazz")) $("aConv_gazz").value = parseFloat(gazz.toFixed(2));
+  if (source !== "acre" && $("aConv_acre")) $("aConv_acre").value = parseFloat(acre.toFixed(5));
+  if (source !== "sarsahi" && $("aConv_sarsahi")) $("aConv_sarsahi").value = parseFloat(sarsahi.toFixed(2));
+}
+
+function setAreaPreset(marla) {
+  const el = $("aConv_marla");
+  if (el) {
+    el.value = marla;
+    calcAreaFrom("marla");
+  }
 }
 
 // 3. SOCIETY TRANSFER EXPENSE & COMMISSION SPLIT
@@ -10419,6 +10590,7 @@ function shareCleanListingWa() {
 function initRealEstateToolsSuite() {
   calculateFbrTax();
   calcMarlaFrom("marla");
+  calcAreaFrom("marla");
   calcSocietyTransfer();
   calcConstructionCost();
   calcInstallmentSchedule();
