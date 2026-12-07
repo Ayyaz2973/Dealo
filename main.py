@@ -149,6 +149,16 @@ PUBLIC_ROUTES = {
     ("/tools/", "HEAD"),
     ("/tools/area-converter", "GET"),
     ("/tools/area-converter", "HEAD"),
+    ("/tools/home-loan-emi-calculator", "GET"),
+    ("/tools/home-loan-emi-calculator", "HEAD"),
+    ("/tools/rent-vs-buy-calculator", "GET"),
+    ("/tools/rent-vs-buy-calculator", "HEAD"),
+    ("/properties", "GET"),
+    ("/properties", "HEAD"),
+    ("/price-trends", "GET"),
+    ("/price-trends", "HEAD"),
+    ("/for-dealers", "GET"),
+    ("/for-dealers", "HEAD"),
     ("/api/properties", "GET"),
     ("/api/properties", "HEAD"),
     ("/api/societies", "GET"),
@@ -175,8 +185,9 @@ async def admin_auth_middleware(request: Request, call_next):
     path = request.url.path
     method = request.method
 
-    # Allow static files, root, /tools, sitemap, robots, and society SEO landing pages
-    if path in ("/", "/tools", "/tools/", "/tools/area-converter", "/sitemap.xml", "/robots.txt") or path.startswith("/static/") or path.startswith("/society/"):
+    # Allow static files, root, /tools, sitemap, robots, society SEO landing pages,
+    # public search/trends/dealer pages and agency profiles
+    if path in ("/", "/tools", "/tools/", "/tools/area-converter", "/tools/home-loan-emi-calculator", "/tools/rent-vs-buy-calculator", "/properties", "/price-trends", "/for-dealers", "/sitemap.xml", "/robots.txt") or path.startswith("/static/") or path.startswith("/society/") or path.startswith("/agency/"):
         return await call_next(request)
 
     # Allow explicit public endpoints
@@ -187,6 +198,11 @@ async def admin_auth_middleware(request: Request, call_next):
     # NOTE: /api/share/* endpoints are NOT public — they return private
     # customer/tenant phone numbers, so they require an admin token.
     if method == "GET" and path.startswith("/api/properties/"):
+        return await call_next(request)
+
+    # Allow public agency profile lookups (GET /api/agency/123) — public
+    # profile fields only; never admin data, tokens, or internal fields.
+    if method == "GET" and path.startswith("/api/agency/"):
         return await call_next(request)
 
     # For all other /api/* endpoints, verify admin token!
@@ -4277,96 +4293,112 @@ SOCIETIES_SEO = {
         "name_ur": "ڈی ایچ اے اسلام آباد (فیز 1 تا 8)",
         "desc": "Verified DHA Islamabad houses, plots, and commercial properties. Dealo AI PropTech CRM with 1-click WhatsApp catalog sharing and geospatial maps for DHA dealers.",
         "keywords": "DHA Islamabad, DHA Phase 2, DHA Phase 5, DHA Phase 1, Property CRM, Real Estate Islamabad",
+        "guide": "DHA Islamabad spans Phases 1 to 8, with houses, plots and commercial property. Dealo shows live DHA listings with WhatsApp catalog sharing and map-based search for DHA dealers.",
     },
     "bahria-town-rawalpindi": {
         "name": "Bahria Town Rawalpindi & Islamabad",
         "name_ur": "بحریہ ٹاؤن راولپنڈی و اسلام آباد",
         "desc": "Browse verified houses and plots in Bahria Town Phase 1 to 8. Real estate operating system and CRM for Bahria Town realtors with instant WhatsApp proposals.",
         "keywords": "Bahria Town Rawalpindi, Bahria Phase 7, Bahria Phase 8, Safari Villas, Bahria Town CRM",
+        "guide": "Bahria Town covers Phases 1 to 8, including Safari Villas, with houses and plots. Dealo lists live Bahria Town property with instant WhatsApp proposals for Bahria Town realtors.",
     },
     "gulberg-greens": {
         "name": "Gulberg Greens Islamabad",
         "name_ur": "گلبرگ گرینز اسلام آباد",
         "desc": "Executive farm houses, luxury plots, and commercial spaces in Gulberg Greens Islamabad. AI matching and geospatial CRM for Gulberg property consultants.",
         "keywords": "Gulberg Greens Islamabad, Gulberg Residencia, Farm Houses Islamabad, PropTech CRM",
+        "guide": "Gulberg Greens is known for executive farm houses, luxury plots and commercial spaces, including Gulberg Residencia. Dealo matches buyers with Gulberg listings through AI matching and WhatsApp catalogs.",
     },
     "b-17-multi-gardens": {
         "name": "B-17 Multi Gardens Islamabad",
         "name_ur": "بی 17 ملٹی گارڈنز اسلام آباد",
         "desc": "Properties for sale and rent in B-17 Multi Gardens Islamabad (Blocks A to G). AI WhatsApp outbox proposals and rental management for B-17 dealers.",
         "keywords": "B-17 Islamabad, Multi Gardens MPCHS, Block B, Block C, Block G, Real Estate CRM",
+        "guide": "B-17 Multi Gardens covers Blocks A to G, with properties for sale and rent. Dealo provides WhatsApp outbox proposals and rental management for B-17 dealers.",
     },
     "g-13-islamabad": {
         "name": "G-13 Islamabad",
         "name_ur": "جی 13 اسلام آباد",
         "desc": "Verified residential houses, CDA plots, and apartments in G-13 Islamabad. AI lead scoring, rental ledgers, and WhatsApp catalogs for G-13 brokers.",
         "keywords": "G-13 Islamabad, G-13/1, G-13/2, G-13/3, G-13/4, CDA sectors, Real Estate CRM",
+        "guide": "G-13 covers sub-sectors G-13/1 to G-13/4, with CDA plots, houses and apartments. Dealo offers AI lead scoring, rental ledgers and WhatsApp catalogs for G-13 brokers.",
     },
     "f-sectors-islamabad": {
         "name": "F Sectors Islamabad (F-6, F-7, F-8, F-10, F-11)",
         "name_ur": "ایف سیکٹرز اسلام آباد (F-6, F-7, F-8, F-10, F-11)",
         "desc": "Prime luxury homes and commercial listings in Islamabad CDA F-sectors. Executive property CRM with AppFolio-grade rental ledgers and client follow-ups.",
         "keywords": "F-6 Islamabad, F-7 Islamabad, F-10 Markaz, F-11 luxury houses, Islamabad Real Estate CRM",
+        "guide": "The F-sectors (F-6, F-7, F-8, F-10, F-11) hold prime luxury homes and commercial listings. Dealo provides rental ledgers and client follow-ups for F-sector dealers.",
     },
     "soan-gardens": {
         "name": "Soan Gardens Islamabad",
         "name_ur": "سوآن گارڈنز اسلام آباد",
         "desc": "Residential and commercial property listings in Soan Gardens Islamabad. AI inventory clipper and WhatsApp catalog generator for Soan Gardens realtors.",
         "keywords": "Soan Gardens Islamabad, Block C, Block H, Islamabad Highway properties, PropTech CRM",
+        "guide": "Soan Gardens sits on Islamabad Highway with residential and commercial property. Dealo's AI inventory clipper and WhatsApp catalog generator serve Soan Gardens realtors.",
     },
     "pwd-housing-scheme": {
         "name": "PWD Housing Scheme Rawalpindi",
         "name_ur": "پی ڈبلیو ڈی ہاؤسنگ اسکیم راولپنڈی",
         "desc": "Houses, portions, and shops in PWD Housing Scheme. AI lead matching and WhatsApp client proposals for PWD and Pakistan Town property dealers.",
         "keywords": "PWD Housing Scheme, PWD Road, Pakistan Town, Police Foundation, Real Estate CRM",
+        "guide": "PWD Housing Scheme on PWD Road covers houses, portions and shops, next to Pakistan Town. Dealo provides AI lead matching and WhatsApp client proposals for PWD and Pakistan Town dealers.",
     },
     "e-11-islamabad": {
         "name": "E-11 Islamabad (Margalla Hills)",
         "name_ur": "ای 11 اسلام آباد (مارگلہ ہلز)",
         "desc": "Houses, apartments, and commercial property in E-11 Islamabad near Margalla Hills. AI lead matching and WhatsApp catalogs for E-11 property dealers.",
         "keywords": "E-11 Islamabad, Margalla Hills, E-11 houses, Islamabad Real Estate CRM",
+        "guide": "E-11 sits near Margalla Hills with houses, apartments and commercial property. Dealo provides AI lead matching and WhatsApp catalogs for E-11 dealers.",
     },
     "g-11-islamabad": {
         "name": "G-11 Islamabad",
         "name_ur": "جی 11 اسلام آباد",
         "desc": "Houses, flats, and shops in G-11 Islamabad. AI lead scoring and WhatsApp client proposals for G-11 brokers and agencies.",
         "keywords": "G-11 Islamabad, G-11 Markaz, G-11 houses, CDA sectors, Real Estate CRM",
+        "guide": "G-11 has houses, flats and shops, including G-11 Markaz. Dealo provides AI lead scoring and WhatsApp client proposals for G-11 brokers.",
     },
     "i-8-markaz-islamabad": {
         "name": "I-8 Markaz Islamabad",
         "name_ur": "آئی 8 مرکز اسلام آباد",
         "desc": "Commercial and residential property in I-8 Markaz Islamabad. AI inventory clipper and WhatsApp proposals for I-8 property consultants.",
         "keywords": "I-8 Markaz Islamabad, I-8 commercial, I-8 property, Islamabad Real Estate CRM",
+        "guide": "I-8 Markaz is a commercial and residential area. Dealo's AI inventory clipper and WhatsApp proposals serve I-8 property consultants.",
     },
     "chaklala-scheme-3-rawalpindi": {
         "name": "Chaklala Scheme III Rawalpindi",
         "name_ur": "چکلالہ سکیم III راولپنڈی",
         "desc": "Houses and plots in Chaklala Scheme III Rawalpindi. AI lead matching and WhatsApp catalog sharing for Chaklala property dealers.",
         "keywords": "Chaklala Scheme 3, Chaklala Scheme III, Rawalpindi houses, Real Estate CRM",
+        "guide": "Chaklala Scheme III in Rawalpindi has houses and plots. Dealo provides AI lead matching and WhatsApp catalog sharing for Chaklala dealers.",
     },
     "satellite-town-rawalpindi": {
         "name": "Satellite Town Rawalpindi",
         "name_ur": "سیٹلائٹ ٹاؤن راولپنڈی",
         "desc": "Houses, shops, and offices in Satellite Town Rawalpindi. AI follow-ups and WhatsApp proposals for Satellite Town realtors.",
         "keywords": "Satellite Town Rawalpindi, Satellite Town houses, Rawalpindi property, Real Estate CRM",
+        "guide": "Satellite Town in Rawalpindi has houses, shops and offices. Dealo provides AI follow-ups and WhatsApp proposals for Satellite Town realtors.",
     },
     "dha-valley-islamabad": {
         "name": "DHA Valley Islamabad",
         "name_ur": "ڈی ایچ اے ویلی اسلام آباد",
         "desc": "Plots and houses in DHA Valley Islamabad. AI lead scoring and WhatsApp client proposals for DHA Valley dealers.",
         "keywords": "DHA Valley Islamabad, DHA Valley plots, DHA Valley houses, Real Estate CRM",
+        "guide": "DHA Valley has plots and houses. Dealo provides AI lead scoring and WhatsApp client proposals for DHA Valley dealers.",
     },
     "bahria-enclave-islamabad": {
         "name": "Bahria Enclave Islamabad",
         "name_ur": "بحریہ انکلیو اسلام آباد",
         "desc": "Houses, plots, and apartments in Bahria Enclave Islamabad. AI matching and WhatsApp catalogs for Bahria Enclave property consultants.",
         "keywords": "Bahria Enclave Islamabad, Bahria Enclave plots, Bahria Enclave houses, Real Estate CRM",
+        "guide": "Bahria Enclave has houses, plots and apartments. Dealo provides AI matching and WhatsApp catalogs for Bahria Enclave consultants.",
     },
     "park-view-city-islamabad": {
         "name": "Park View City Islamabad",
         "name_ur": "پارک ویو سٹی اسلام آباد",
         "desc": "Houses and plots in Park View City Islamabad. AI lead matching and WhatsApp proposals for Park View City dealers.",
         "keywords": "Park View City Islamabad, Park View City plots, Park View City houses, Real Estate CRM",
+        "guide": "Park View City has houses and plots. Dealo provides AI lead matching and WhatsApp proposals for Park View City dealers.",
     },
 }
 
@@ -4497,6 +4529,26 @@ def society_landing(slug: str):
     hero_replace = f'<h2 data-t="heroTitle">{info["name"]} — {info["name_ur"]}</h2>'
     html = re.sub(r'<h2 data-t="heroTitle">.*?</h2>', hero_replace, html, count=1)
 
+    # Guide paragraph (facts from SOCIETIES_SEO) + live listing line computed
+    # from available listings at request time — shown under the hero title.
+    guide = info.get("guide", "")
+    sale_n, sale_avg, rent_n, rent_avg = _society_live_stats(slug)
+    live_parts = []
+    if sale_n:
+        live_parts.append(f"📊 اس سوسائٹی میں اس وقت {sale_n} لائیو فروخت لسٹنگز ہیں — اوسط مانگی گئی قیمت PKR {_fmt_pkr(sale_avg)} (بنیاد: {sale_n} لسٹنگز)۔")
+    if rent_n:
+        live_parts.append(f"🔑 کرایہ: {rent_n} لائیو لسٹنگز — اوسط ماہانہ کرایہ PKR {_fmt_pkr(rent_avg)} (بنیاد: {rent_n} لسٹنگز)۔")
+    if not live_parts:
+        live_parts.append("📊 اس سوسائٹی میں ابھی کوئی لائیو لسٹنگ نہیں ہے — نئی لسٹنگ آتے ہی یہ صفحہ اپڈیٹ ہو جائے گا۔")
+    guide_box = (
+        '<div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;'
+        'padding:14px 16px;margin:12px 0;text-align:start">'
+        f'<p style="margin:0;font-size:0.9rem;line-height:1.7;color:var(--text-main)">📍 {guide}</p>'
+        f'<p style="margin:8px 0 0 0;font-size:0.85rem;line-height:1.6;color:var(--text-muted)">{" ".join(live_parts)}</p>'
+        '</div>'
+    )
+    html = html.replace('<p data-t="heroSub">', guide_box + '\n    <p data-t="heroSub">', 1)
+
     prefix = slug.split("-")[0]
     inject_script = f"""
     <script>
@@ -4518,6 +4570,447 @@ def society_landing(slug: str):
     return HTMLResponse(content=html)
 
 
+# ---------------------------------------------------------------------------
+# Shared helpers for the public SEO landing pages
+# ---------------------------------------------------------------------------
+
+def _fmt_pkr(n):
+    """Format a number as PKR with thousands separators (no decimals)."""
+    try:
+        return f"{round(float(n)):,}"
+    except (TypeError, ValueError):
+        return "0"
+
+
+def _live_property_rows():
+    """All currently available listings (society, kind, price only)."""
+    with db() as con:
+        return [dict(r) for r in con.execute(
+            "SELECT society, kind, price FROM properties WHERE status='available'"
+        ).fetchall()]
+
+
+# Society-slug -> (must-contain tokens, must-not-contain tokens) used to match
+# live listing society strings (e.g. "DHA Phase 2") to SEO slugs
+# (e.g. "dha-islamabad"). DHA Valley / Bahria Enclave are split out so their
+# listings are never counted under DHA Islamabad / Bahria Town.
+_SOCIETY_MATCH = {
+    "dha-islamabad": (("dha",), ("valley",)),
+    "dha-valley-islamabad": (("valley",), ()),
+    "bahria-town-rawalpindi": (("bahria",), ("enclave",)),
+    "bahria-enclave-islamabad": (("enclave",), ()),
+    "gulberg-greens": (("gulberg",), ()),
+    "b-17-multi-gardens": (("b-17",), ()),
+    "g-13-islamabad": (("g-13",), ()),
+    "f-sectors-islamabad": (("f-6", "f-7", "f-8", "f-10", "f-11"), ()),
+    "soan-gardens": (("soan",), ()),
+    "pwd-housing-scheme": (("pwd",), ()),
+    "e-11-islamabad": (("e-11",), ()),
+    "g-11-islamabad": (("g-11",), ()),
+    "i-8-markaz-islamabad": (("i-8",), ()),
+    "chaklala-scheme-3-rawalpindi": (("chaklala",), ()),
+    "satellite-town-rawalpindi": (("satellite",), ()),
+    "park-view-city-islamabad": (("park view",), ()),
+}
+
+
+def _soc_match(society, inc, exc):
+    s = (society or "").lower()
+    return any(t in s for t in inc) and not any(t in s for t in exc)
+
+
+def _society_live_stats(slug):
+    """(sale_count, sale_avg_price, rent_count, rent_avg_price) for one society
+    slug, computed from live available listings at request time."""
+    inc, exc = _SOCIETY_MATCH.get(slug, ((slug.split("-")[0],), ()))
+    sale = [r["price"] for r in _live_property_rows()
+            if r["kind"] == "sale" and _soc_match(r["society"], inc, exc)]
+    rent = [r["price"] for r in _live_property_rows()
+            if r["kind"] == "rent" and _soc_match(r["society"], inc, exc)]
+    sale_avg = sum(sale) / len(sale) if sale else 0
+    rent_avg = sum(rent) / len(rent) if rent else 0
+    return len(sale), sale_avg, len(rent), rent_avg
+
+
+# Team members inserted by the database seed (main.py init) — sample/demo
+# profiles, not real verified dealers. Agency pages for these members carry a
+# visible "sample profile" notice until real dealers join.
+_SEEDED_DEMO_MEMBERS = {
+    ("Ahmed Raza Khan", "03001234567"),
+    ("Hamza Tariq", "03219876543"),
+    ("Usman Ali", "03335554433"),
+}
+
+
+def _wa_number(phone):
+    """Local PK phone (03xx...) -> international digits for wa.me links."""
+    digits = re.sub(r"\D", "", phone or "")
+    if digits.startswith("0"):
+        return "92" + digits[1:]
+    return digits
+
+
+@app.api_route("/tools/home-loan-emi-calculator", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def emi_calculator():
+    index_path = BASE / "static" / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="index.html not found")
+    html = index_path.read_text(encoding="utf-8")
+    seo_title = "Home Loan EMI Calculator Pakistan — Monthly Installment, Interest & Total Payment | Dealo PropTech OS"
+    seo_desc = "Free home loan EMI calculator Pakistan: monthly installment, total interest and total payment for house, flat and plot loans in Islamabad & Rawalpindi. Enter your bank's actual rate — the default rate is only an example."
+    seo_keywords = "home loan EMI calculator Pakistan, house loan monthly installment, home loan calculator Pakistan, EMI calculator house loan, bank home loan installment"
+
+    html = re.sub(r"<title>.*?</title>", f"<title>{seo_title}</title>", html, count=1)
+    html = re.sub(r'<meta name="description" content=".*?">', f'<meta name="description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta name="keywords" content=".*?">', f'<meta name="keywords" content="{seo_keywords}">', html, count=1)
+    html = re.sub(r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{seo_title}">', html, count=1)
+    html = re.sub(r'<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta property="og:url" content=".*?">', '<meta property="og:url" content="https://dealo.yoursmarttoolkit.com/tools/home-loan-emi-calculator">', html, count=1)
+
+    head_inject = """  <link rel="canonical" href="https://dealo.yoursmarttoolkit.com/tools/home-loan-emi-calculator" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+"""
+    html = html.replace("<head>", f"<head>\n{head_inject}", 1)
+
+    # Server-render the tools tab AND the EMI pane as VISIBLE immediately
+    html = html.replace('<section class="panel on" id="p-props">', '<section class="panel" id="p-props">')
+    html = html.replace('<section class="panel" id="p-tools">', '<section class="panel on" id="p-tools">')
+    html = html.replace('id="pubTabBtn_props" class="pub-nav-btn active-pub-tab"', 'id="pubTabBtn_props" class="pub-nav-btn"')
+    html = html.replace('id="pubTabBtn_tools" class="pub-nav-btn"', 'id="pubTabBtn_tools" class="pub-nav-btn active-pub-tab"')
+    html = html.replace('<div id="toolPane_fbr" class="tool-pane">', '<div id="toolPane_fbr" class="tool-pane" style="display:none">')
+    html = html.replace('<div id="toolPane_emi" class="tool-pane" style="display:none">', '<div id="toolPane_emi" class="tool-pane" style="display:block">')
+    html = html.replace('id="toolSubBtn_fbr" class="tool-subnav-btn active-tool-subnav"', 'id="toolSubBtn_fbr" class="tool-subnav-btn"')
+    html = html.replace('id="toolSubBtn_emi" class="tool-subnav-btn"', 'id="toolSubBtn_emi" class="tool-subnav-btn active-tool-subnav"')
+
+    inject_script = """
+    <script>
+      cur = 'tools';
+      if (typeof switchToolSubTab === 'function') switchToolSubTab('emi');
+    </script>
+    """
+    html = html.replace("</body>", f"{inject_script}\n</body>")
+    return HTMLResponse(content=html)
+
+
+@app.api_route("/tools/rent-vs-buy-calculator", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def rent_vs_buy_calculator():
+    index_path = BASE / "static" / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="index.html not found")
+    html = index_path.read_text(encoding="utf-8")
+    seo_title = "Rent vs Buy Calculator Pakistan — Should You Rent or Buy a House? | Dealo PropTech OS"
+    seo_desc = "Free rent vs buy calculator Pakistan: compare total cost of renting vs buying a house in Islamabad & Rawalpindi over your chosen tenure, with price appreciation and rent increases. See which option is cheaper and by how much."
+    seo_keywords = "rent vs buy calculator Pakistan, should I rent or buy a house, rent vs buy house Islamabad, buy or rent property calculator, rent vs buy comparison"
+
+    html = re.sub(r"<title>.*?</title>", f"<title>{seo_title}</title>", html, count=1)
+    html = re.sub(r'<meta name="description" content=".*?">', f'<meta name="description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta name="keywords" content=".*?">', f'<meta name="keywords" content="{seo_keywords}">', html, count=1)
+    html = re.sub(r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{seo_title}">', html, count=1)
+    html = re.sub(r'<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta property="og:url" content=".*?">', '<meta property="og:url" content="https://dealo.yoursmarttoolkit.com/tools/rent-vs-buy-calculator">', html, count=1)
+
+    head_inject = """  <link rel="canonical" href="https://dealo.yoursmarttoolkit.com/tools/rent-vs-buy-calculator" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+"""
+    html = html.replace("<head>", f"<head>\n{head_inject}", 1)
+
+    # Server-render the tools tab AND the rent-vs-buy pane as VISIBLE
+    html = html.replace('<section class="panel on" id="p-props">', '<section class="panel" id="p-props">')
+    html = html.replace('<section class="panel" id="p-tools">', '<section class="panel on" id="p-tools">')
+    html = html.replace('id="pubTabBtn_props" class="pub-nav-btn active-pub-tab"', 'id="pubTabBtn_props" class="pub-nav-btn"')
+    html = html.replace('id="pubTabBtn_tools" class="pub-nav-btn"', 'id="pubTabBtn_tools" class="pub-nav-btn active-pub-tab"')
+    html = html.replace('<div id="toolPane_fbr" class="tool-pane">', '<div id="toolPane_fbr" class="tool-pane" style="display:none">')
+    html = html.replace('<div id="toolPane_rentvsbuy" class="tool-pane" style="display:none">', '<div id="toolPane_rentvsbuy" class="tool-pane" style="display:block">')
+    html = html.replace('id="toolSubBtn_fbr" class="tool-subnav-btn active-tool-subnav"', 'id="toolSubBtn_fbr" class="tool-subnav-btn"')
+    html = html.replace('id="toolSubBtn_rentvsbuy" class="tool-subnav-btn"', 'id="toolSubBtn_rentvsbuy" class="tool-subnav-btn active-tool-subnav"')
+
+    inject_script = """
+    <script>
+      cur = 'tools';
+      if (typeof switchToolSubTab === 'function') switchToolSubTab('rentvsbuy');
+    </script>
+    """
+    html = html.replace("</body>", f"{inject_script}\n</body>")
+    return HTMLResponse(content=html)
+
+
+@app.api_route("/properties", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def properties_landing():
+    index_path = BASE / "static" / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="index.html not found")
+    html = index_path.read_text(encoding="utf-8")
+    with db() as con:
+        live_count = con.execute(
+            "SELECT COUNT(*) FROM properties WHERE status='available'"
+        ).fetchone()[0]
+    seo_title = "Properties for Sale & Rent in Islamabad & Rawalpindi — Houses, Plots, Flats | Dealo PropTech OS"
+    seo_desc = "Search houses, plots and flats for sale and rent in Islamabad & Rawalpindi — DHA, Bahria Town, G-13, B-17, Soan Garden and more. Filter by purpose, society, type and price on Dealo."
+    seo_keywords = "properties for sale Islamabad, houses for rent Rawalpindi, plots for sale DHA Islamabad, flats for sale Bahria Town, property search Islamabad Rawalpindi"
+
+    html = re.sub(r"<title>.*?</title>", f"<title>{seo_title}</title>", html, count=1)
+    html = re.sub(r'<meta name="description" content=".*?">', f'<meta name="description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta name="keywords" content=".*?">', f'<meta name="keywords" content="{seo_keywords}">', html, count=1)
+    html = re.sub(r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{seo_title}">', html, count=1)
+    html = re.sub(r'<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta property="og:url" content=".*?">', '<meta property="og:url" content="https://dealo.yoursmarttoolkit.com/properties">', html, count=1)
+
+    head_inject = """  <link rel="canonical" href="https://dealo.yoursmarttoolkit.com/properties" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+"""
+    html = html.replace("<head>", f"<head>\n{head_inject}", 1)
+
+    # Live-count banner with honest inventory note, injected at the top of the
+    # properties panel. Current listings are demo samples (badged on each card).
+    banner = f"""<div style="background:linear-gradient(135deg,#061121 0%,#0c203b 50%,#13335c 100%);color:#fff;border:1px solid #1e3a8a;border-radius:14px;padding:18px 20px;margin-bottom:16px">
+  <div style="font-size:1.05rem;font-weight:900">🏡 اسلام آباد و راولپنڈی میں دستیاب پراپرٹیز — Dealo پر اس وقت {live_count} لسٹنگز موجود ہیں</div>
+  <p style="margin:6px 0 0 0;font-size:0.88rem;color:#94a3b8;line-height:1.6">نیچے دی گئی فہرست Dealo کے لائیو ڈیٹا سے ہے — مقصد، سوسائٹی، قسم اور قیمت کے فلٹر استعمال کریں۔ نوٹ: موجودہ لسٹنگز نمونہ (demo) ڈیٹا ہیں؛ اصل ڈیلر لسٹنگز شامل ہوتے ہی یہ صفحہ خودکار اپڈیٹ ہو جائے گا۔</p>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <a href="/price-trends" style="text-decoration:none;font-size:0.85rem;padding:8px 14px;border-radius:10px;font-weight:800;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25)">📈 قیمت رجحانات دیکھیں</a>
+    <a href="/for-dealers" style="text-decoration:none;font-size:0.85rem;padding:8px 14px;border-radius:10px;font-weight:800;display:inline-flex;align-items:center;gap:6px;background:#10b981;color:#fff">🤝 ڈیلر کے طور پر مفت لسٹ کریں</a>
+  </div>
+</div>"""
+    html = html.replace('<section class="panel on" id="p-props">',
+                        '<section class="panel on" id="p-props">\n' + banner, 1)
+    return HTMLResponse(content=html)
+
+
+@app.api_route("/price-trends", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def price_trends():
+    index_path = BASE / "static" / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="index.html not found")
+    html = index_path.read_text(encoding="utf-8")
+    rows = _live_property_rows()
+
+    # Group live available listings by (society, kind): count, avg, min, max.
+    # Sale and rent are NEVER mixed — rent figures are monthly.
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for r in rows:
+        groups[(r["society"], r["kind"])].append(r["price"])
+    total = len(rows)
+    n_sale = sum(1 for r in rows if r["kind"] == "sale")
+    n_rent = sum(1 for r in rows if r["kind"] == "rent")
+    n_soc = len({r["society"] for r in rows})
+
+    table_rows = []
+    for (society, kind) in sorted(groups.keys()):
+        prices = groups[(society, kind)]
+        n = len(prices)
+        avg = sum(prices) / n
+        lo, hi = min(prices), max(prices)
+        purpose = "برائے فروخت (Sale)" if kind == "sale" else "برائے کرایہ (Rent — ماہانہ)"
+        table_rows.append(
+            f"""<tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:10px;font-weight:800">{society}</td>
+                <td style="padding:10px">{purpose}</td>
+                <td style="padding:10px;text-align:center">{n}</td>
+                <td style="padding:10px;font-weight:800">PKR {_fmt_pkr(avg)}</td>
+                <td style="padding:10px">PKR {_fmt_pkr(lo)} — PKR {_fmt_pkr(hi)}</td>
+              </tr>"""
+        )
+    # Societies with no live listings yet — say so plainly, no number invented.
+    covered = {soc for (soc, _k) in groups.keys()}
+    for slug, info in SOCIETIES_SEO.items():
+        name = info["name"]
+        # Match by the same token rules used for society pages.
+        inc, exc = _SOCIETY_MATCH.get(slug, ((slug.split("-")[0],), ()))
+        if any(_soc_match(soc, inc, exc) for soc in covered):
+            continue
+        table_rows.append(
+            f"""<tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:10px;font-weight:800">{name}</td>
+                <td style="padding:10px" colspan="4">— ابھی کوئی لائیو لسٹنگ نہیں ہے (No live listings yet) —</td>
+              </tr>"""
+        )
+
+    table_html = f"""<table style="width:100%;border-collapse:collapse;font-size:0.85rem;text-align:left">
+          <thead>
+            <tr style="background:var(--surface);border-bottom:2px solid var(--border)">
+              <th style="padding:10px">سوسائٹی / Society</th>
+              <th style="padding:10px">مقصد / Purpose</th>
+              <th style="padding:10px;text-align:center">لسٹنگز (N)</th>
+              <th style="padding:10px">اوسط مانگی گئی قیمت / Average Asking</th>
+              <th style="padding:10px">قیمت کی حد / Range</th>
+            </tr>
+          </thead>
+          <tbody>
+            {''.join(table_rows)}
+          </tbody>
+        </table>"""
+    summary_html = f"""<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:14px;margin-bottom:16px">
+        <strong style="font-size:0.9rem;color:#1e40af">📊 لائیو ڈیٹا: {total} دستیاب لسٹنگز، {n_soc} سوسائٹیوں میں ({n_sale} برائے فروخت، {n_rent} برائے کرایہ)۔ ہر اوسط کے ساتھ نمونے کا سائز (N) درج ہے۔ کرایہ کی قیمتیں ماہانہ ہیں اور فروخت کی قیمتوں سے الگ رکھی گئی ہیں۔</strong>
+      </div>"""
+
+    seo_title = "Property Price Trends Islamabad & Rawalpindi — Average Asking Prices by Society | Dealo PropTech OS"
+    seo_desc = "Live property price trends for Islamabad & Rawalpindi: average asking prices per society computed from live Dealo listings, with sample size shown for every figure. Sale and rent figures kept separate."
+    seo_keywords = "property price trends Islamabad, DHA Islamabad house prices, Bahria Town plot rates, Rawalpindi property rates, average house price Islamabad"
+
+    html = re.sub(r"<title>.*?</title>", f"<title>{seo_title}</title>", html, count=1)
+    html = re.sub(r'<meta name="description" content=".*?">', f'<meta name="description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta name="keywords" content=".*?">', f'<meta name="keywords" content="{seo_keywords}">', html, count=1)
+    html = re.sub(r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{seo_title}">', html, count=1)
+    html = re.sub(r'<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta property="og:url" content=".*?">', '<meta property="og:url" content="https://dealo.yoursmarttoolkit.com/price-trends">', html, count=1)
+
+    head_inject = """  <link rel="canonical" href="https://dealo.yoursmarttoolkit.com/price-trends" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+"""
+    html = html.replace("<head>", f"<head>\n{head_inject}", 1)
+
+    # Show the trends panel instead of the properties panel.
+    html = html.replace('<section class="panel on" id="p-props">', '<section class="panel" id="p-props">')
+    html = html.replace('<section class="panel" id="p-trends">', '<section class="panel on" id="p-trends">')
+    html = html.replace('id="pubTabBtn_props" class="pub-nav-btn active-pub-tab"', 'id="pubTabBtn_props" class="pub-nav-btn"')
+    html = html.replace("<!-- TRENDS_SUMMARY -->", summary_html, 1)
+    html = html.replace("<!-- TRENDS_TABLE -->", table_html, 1)
+    return HTMLResponse(content=html)
+
+
+@app.api_route("/for-dealers", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def dealers_landing():
+    index_path = BASE / "static" / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="index.html not found")
+    html = index_path.read_text(encoding="utf-8")
+    seo_title = "Join Dealo Free — List Properties, Get Buyer Leads & Your Own Agency Page | Dealo PropTech OS"
+    seo_desc = "Islamabad & Rawalpindi property dealers join Dealo free: free buyer-matching leads, free listings on the public property search, your own agency page with verified dealer badge, and a WhatsApp-first workflow. No fees, no app to install."
+    seo_keywords = "join Dealo dealer free, property dealer Islamabad join, real estate agent Rawalpindi free listing, dealer agency page Pakistan, free property leads Pakistan"
+
+    html = re.sub(r"<title>.*?</title>", f"<title>{seo_title}</title>", html, count=1)
+    html = re.sub(r'<meta name="description" content=".*?">', f'<meta name="description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta name="keywords" content=".*?">', f'<meta name="keywords" content="{seo_keywords}">', html, count=1)
+    html = re.sub(r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{seo_title}">', html, count=1)
+    html = re.sub(r'<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta property="og:url" content=".*?">', '<meta property="og:url" content="https://dealo.yoursmarttoolkit.com/for-dealers">', html, count=1)
+
+    head_inject = """  <link rel="canonical" href="https://dealo.yoursmarttoolkit.com/for-dealers" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+"""
+    html = html.replace("<head>", f"<head>\n{head_inject}", 1)
+
+    # Show the dealers panel instead of the properties panel.
+    html = html.replace('<section class="panel on" id="p-props">', '<section class="panel" id="p-props">')
+    html = html.replace('<section class="panel" id="p-dealers">', '<section class="panel on" id="p-dealers">')
+    html = html.replace('id="pubTabBtn_props" class="pub-nav-btn active-pub-tab"', 'id="pubTabBtn_props" class="pub-nav-btn"')
+    return HTMLResponse(content=html)
+
+
+@app.get("/api/agency/{member_id}")
+def public_agency(member_id: int):
+    """Public agency profile: public fields only (id, name, role, phone, email,
+    status) plus the member's live available listings matched by phone.
+    Never exposes split_pct, tokens, or any internal/admin field."""
+    with db() as con:
+        r = con.execute(
+            "SELECT id, name, role, phone, email, status FROM team_members WHERE id=?",
+            (member_id,),
+        ).fetchone()
+        if not r or (r["status"] or "active") != "active":
+            raise HTTPException(status_code=404, detail="Agency profile not found")
+        d = dict(r)
+        d["is_sample"] = (d["name"], d["phone"]) in _SEEDED_DEMO_MEMBERS
+        props = con.execute(
+            "SELECT id, kind, ptype, society, size_marla, price, title, status "
+            "FROM properties WHERE phone=? AND status='available' ORDER BY id DESC",
+            (d["phone"],),
+        ).fetchall()
+        d["listings"] = [dict(x) for x in props]
+        d["listings_count"] = len(d["listings"])
+    return d
+
+
+@app.api_route("/agency/{member_id}", methods=["GET", "HEAD"], response_class=HTMLResponse)
+def agency_landing(member_id: int):
+    with db() as con:
+        r = con.execute(
+            "SELECT id, name, role, phone, email, status FROM team_members WHERE id=?",
+            (member_id,),
+        ).fetchone()
+        if not r or (r["status"] or "active") != "active":
+            raise HTTPException(status_code=404, detail="Agency profile not found")
+        d = dict(r)
+        is_sample = (d["name"], d["phone"]) in _SEEDED_DEMO_MEMBERS
+        props = con.execute(
+            "SELECT id, kind, ptype, society, size_marla, price, title, status "
+            "FROM properties WHERE phone=? AND status='available' ORDER BY id DESC",
+            (d["phone"],),
+        ).fetchall()
+        listings = [dict(x) for x in props]
+
+    index_path = BASE / "static" / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=500, detail="index.html not found")
+    html = index_path.read_text(encoding="utf-8")
+
+    wa = _wa_number(d["phone"])
+    sample_note = ""
+    if is_sample:
+        sample_note = """<div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:10px;padding:12px 14px;margin-bottom:14px">
+        <strong style="font-size:0.88rem;color:#92400e">🧪 نمونہ پروفائل (Sample Profile)</strong>
+        <p style="margin:4px 0 0 0;font-size:0.82rem;color:#92400e;line-height:1.6">یہ ایک ڈیمو پروفائل ہے — اصل ڈیلر پروفائلز تصدیق کے بعد یہاں نظر آئیں گے۔ ڈیلر بننے کے لیے <a href="/for-dealers" style="color:#92400e;font-weight:800">مفت شامل ہوں</a>۔</p>
+      </div>"""
+    if listings:
+        rows_html = "".join(
+            f"""<tr style="border-bottom:1px solid var(--border)">
+                <td style="padding:10px;font-weight:800">{p['title'] or (str(p['size_marla']) + ' Marla ' + p['ptype'])}</td>
+                <td style="padding:10px">{p['society']}</td>
+                <td style="padding:10px">{'برائے فروخت' if p['kind'] == 'sale' else 'برائے کرایہ'}</td>
+                <td style="padding:10px">PKR {_fmt_pkr(p['price'])}</td>
+              </tr>"""
+            for p in listings
+        )
+        listings_html = f"""<table style="width:100%;border-collapse:collapse;font-size:0.85rem;text-align:left">
+          <thead><tr style="background:var(--surface);border-bottom:2px solid var(--border)">
+            <th style="padding:10px">پراپرٹی</th><th style="padding:10px">سوسائٹی</th><th style="padding:10px">مقصد</th><th style="padding:10px">قیمت</th>
+          </tr></thead>
+          <tbody>{rows_html}</tbody>
+        </table>"""
+    else:
+        listings_html = """<p style="font-size:0.88rem;color:var(--text-muted)">اس ڈیلر کی ابھی کوئی لائیو لسٹنگ نہیں ہے۔</p>"""
+
+    card_html = f"""<div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px">
+      {sample_note}
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#061121,#13335c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900">{(d['name'] or '?')[:1]}</div>
+        <div>
+          <h3 style="margin:0;font-size:1.3rem;font-weight:900">{d['name']}</h3>
+          <div style="font-size:0.88rem;color:var(--text-muted)">{d['role'] or 'Real Estate Agent'} • Dealo Verified Dealer 🤝</div>
+        </div>
+      </div>
+      <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.6;margin:0 0 14px 0">📞 {d['phone']} &nbsp;•&nbsp; ✉️ {d['email'] or '—'} &nbsp;•&nbsp; 🏡 {len(listings)} لائیو لسٹنگز</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+        <a href="https://wa.me/{wa}?text=Assalam-o-Alaikum%2C%20mujhe%20aapki%20listing%20ke%20baray%20mein%20maloomat%20chahiye." target="_blank" style="text-decoration:none;font-size:0.9rem;padding:10px 18px;border-radius:10px;font-weight:800;display:inline-flex;align-items:center;gap:6px;background:#10b981;color:#fff">💬 واٹس ایپ پر رابطہ کریں</a>
+        <a href="/properties" style="text-decoration:none;font-size:0.9rem;padding:10px 18px;border-radius:10px;font-weight:800;display:inline-flex;align-items:center;gap:6px;background:var(--surface-hover);color:var(--text-main);border:1px solid var(--border)">🏡 تمام پراپرٹیز دیکھیں</a>
+      </div>
+      <h4 style="margin:0 0 10px 0;font-size:1rem;font-weight:900">اس ڈیلر کی لائیو لسٹنگز ({len(listings)})</h4>
+      <div style="overflow-x:auto">{listings_html}</div>
+    </div>"""
+
+    seo_title = f"{d['name']} — {d['role'] or 'Real Estate Agent'} | Dealo Verified Dealer"
+    seo_desc = f"{d['name']} ({d['role'] or 'Real Estate Agent'}) — Dealo verified dealer in Islamabad & Rawalpindi with {len(listings)} live listings. Contact on WhatsApp."
+    seo_keywords = f"{d['name']}, property dealer Islamabad, real estate agent Rawalpindi, Dealo dealer"
+
+    html = re.sub(r"<title>.*?</title>", f"<title>{seo_title}</title>", html, count=1)
+    html = re.sub(r'<meta name="description" content=".*?">', f'<meta name="description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta name="keywords" content=".*?">', f'<meta name="keywords" content="{seo_keywords}">', html, count=1)
+    html = re.sub(r'<meta property="og:title" content=".*?">', f'<meta property="og:title" content="{seo_title}">', html, count=1)
+    html = re.sub(r'<meta property="og:description" content=".*?">', f'<meta property="og:description" content="{seo_desc}">', html, count=1)
+    html = re.sub(r'<meta property="og:url" content=".*?">', f'<meta property="og:url" content="https://dealo.yoursmarttoolkit.com/agency/{member_id}">', html, count=1)
+
+    head_inject = f"""  <link rel="canonical" href="https://dealo.yoursmarttoolkit.com/agency/{member_id}" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+"""
+    html = html.replace("<head>", f"<head>\n{head_inject}", 1)
+
+    html = html.replace('<section class="panel on" id="p-props">', '<section class="panel" id="p-props">')
+    html = html.replace('<section class="panel" id="p-agency">', '<section class="panel on" id="p-agency">')
+    html = html.replace('id="pubTabBtn_props" class="pub-nav-btn active-pub-tab"', 'id="pubTabBtn_props" class="pub-nav-btn"')
+    html = html.replace("<!-- AGENCY_PROFILE -->", card_html, 1)
+    return HTMLResponse(content=html)
+
+
 @app.api_route("/sitemap.xml", methods=["GET", "HEAD"], include_in_schema=False)
 def sitemap():
     urls = [
@@ -4535,6 +5028,36 @@ def sitemap():
   </url>""",
         """  <url>
     <loc>https://dealo.yoursmarttoolkit.com/tools/area-converter</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        """  <url>
+    <loc>https://dealo.yoursmarttoolkit.com/tools/home-loan-emi-calculator</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        """  <url>
+    <loc>https://dealo.yoursmarttoolkit.com/tools/rent-vs-buy-calculator</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        """  <url>
+    <loc>https://dealo.yoursmarttoolkit.com/properties</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        """  <url>
+    <loc>https://dealo.yoursmarttoolkit.com/price-trends</loc>
+    <lastmod>2026-12-07</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>""",
+        """  <url>
+    <loc>https://dealo.yoursmarttoolkit.com/for-dealers</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>

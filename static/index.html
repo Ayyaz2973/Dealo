@@ -2509,7 +2509,7 @@ function parseWhatsappListing() {
     </button>
     <button id="pubTabBtn_tools" class="pub-nav-btn" onclick="go('tools')" style="flex:1;min-width:200px;padding:12px 18px;border-radius:10px;border:none;font-weight:800;font-size:0.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all 0.2s">
       <span>🧮</span> <span data-t="pubTabTools">ایف بی آر پراپرٹی ٹیکس و ٹولز سوٹ 2026–27</span>
-      <span class="badge" style="background:#ecfdf5;color:#047857;font-size:0.72rem;padding:2px 8px;border-radius:12px">Free 6 Tools</span>
+      <span class="badge" style="background:#ecfdf5;color:#047857;font-size:0.72rem;padding:2px 8px;border-radius:12px">Free 9 Tools</span>
     </button>
   </div>
 </div>
@@ -2930,7 +2930,7 @@ function parseWhatsappListing() {
         </div>
       </div>
 
-      <!-- SUB-NAVIGATION BAR (7 TOOLS) -->
+      <!-- SUB-NAVIGATION BAR (9 TOOLS) -->
       <div style="display:flex;gap:8px;margin-top:20px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none">
         <button id="toolSubBtn_fbr" class="tool-subnav-btn active-tool-subnav" onclick="switchToolSubTab('fbr')">
           🏛️ 1. FBR ٹیکس 2026-27 (236C / 236K)
@@ -2952,6 +2952,12 @@ function parseWhatsappListing() {
         </button>
         <button id="toolSubBtn_area" class="tool-subnav-btn" onclick="switchToolSubTab('area')">
           📏 7. ایریا کنورٹر (Area Converter)
+        </button>
+        <button id="toolSubBtn_emi" class="tool-subnav-btn" onclick="switchToolSubTab('emi')">
+          🏦 8. ہوم لون EMI کیلکولیٹر (Home Loan EMI)
+        </button>
+        <button id="toolSubBtn_rentvsbuy" class="tool-subnav-btn" onclick="switchToolSubTab('rentvsbuy')">
+          ⚖️ 9. کرایہ بمقابلہ خریداری (Rent vs Buy)
         </button>
       </div>
     </div>
@@ -3719,6 +3725,272 @@ function parseWhatsappListing() {
             </tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- TOOL 8: HOME LOAN EMI CALCULATOR -->
+    <div id="toolPane_emi" class="tool-pane" style="display:none">
+      <div class="tool-card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="margin:0;font-size:1.2rem;font-weight:900;color:var(--text-main);display:flex;align-items:center;gap:8px">
+              <span>🏦</span> <span>ہوم لون EMI کیلکولیٹر — ماہانہ قسط، سود اور کل ادائیگی (Home Loan EMI Calculator Pakistan)</span>
+            </h3>
+            <span style="font-size:0.8rem;color:var(--text-muted)">Monthly installment for home loans in Pakistan — قرض کی رقم، شرح سود اور مدت ڈالیں، ماہانہ قسط فوری معلوم کریں</span>
+          </div>
+          <span class="badge" style="background:#eff6ff;color:#1e40af;font-weight:800;font-size:0.8rem">
+            📊 فوری EMI حساب
+          </span>
+        </div>
+
+        <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7;margin:0 0 16px 0">
+          گھر خریدنے کے لیے بینک سے قرض لینے سے پہلے اپنی <strong>home loan EMI</strong> معلوم کریں۔ یہ مفت <strong>home loan EMI calculator Pakistan</strong> آپ کی ماہانہ قسط (monthly installment)، کل سود اور کل ادائیگی بتاتا ہے — اسلام آباد اور راولپنڈی میں گھر، فلیٹ یا پلاٹ کے لیے قرض کا حساب لگانے والوں کے لیے۔
+        </p>
+
+        <!-- Quick Presets -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;align-items:center">
+          <span style="font-size:0.82rem;font-weight:800;color:var(--text-muted)">قرض کی رقم:</span>
+          <button type="button" class="tool-chip-btn" onclick="setEmiPreset(5000000, 20)">50 لاکھ — 20 سال</button>
+          <button type="button" class="tool-chip-btn active-chip" onclick="setEmiPreset(10000000, 20)">1 کروڑ — 20 سال</button>
+          <button type="button" class="tool-chip-btn" onclick="setEmiPreset(20000000, 20)">2 کروڑ — 20 سال</button>
+          <span style="font-size:0.82rem;font-weight:800;color:var(--text-muted);margin-inline-start:8px">مدت:</span>
+          <button type="button" class="tool-chip-btn" onclick="setEmiYears(10)">10 سال</button>
+          <button type="button" class="tool-chip-btn" onclick="setEmiYears(15)">15 سال</button>
+          <button type="button" class="tool-chip-btn" onclick="setEmiYears(25)">25 سال</button>
+        </div>
+
+        <!-- Inputs -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;margin-bottom:20px">
+          <div style="background:var(--surface);border:1.5px solid var(--primary);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--primary);display:block;margin-bottom:4px">💰 قرض کی رقم (Loan Amount PKR):</span>
+            <input type="number" id="emiLoan" value="10000000" min="0" step="100000" oninput="calcEmi()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-hover)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📈 سالانہ شرح سود (Annual Rate %):</span>
+            <input type="number" id="emiRate" value="18" min="0" max="40" step="0.25" oninput="calcEmi()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+            <span style="font-size:0.75rem;color:var(--text-muted)">مثال کے طور پر 18٪ — اپنے بینک کی اصل شرح ڈالیں</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📅 مدت (Tenure — Years):</span>
+            <input type="number" id="emiYears" value="20" min="1" max="30" step="1" oninput="calcEmi()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+        </div>
+
+        <!-- Results -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;margin-bottom:16px">
+          <div style="background:#eff6ff;border:1.5px solid #1e40af;border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:#1e40af;display:block;margin-bottom:4px">💳 ماہانہ قسط (Monthly EMI)</span>
+            <span id="emiMonthly" style="font-size:1.5rem;font-weight:900;color:#1e40af">PKR 0</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📊 کل سود (Total Interest)</span>
+            <span id="emiTotalInterest" style="font-size:1.25rem;font-weight:900">PKR 0</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">💰 کل ادائیگی (Total Payment)</span>
+            <span id="emiTotalPayment" style="font-size:1.25rem;font-weight:900">PKR 0</span>
+          </div>
+        </div>
+
+        <!-- Example-rate note -->
+        <div style="background:var(--surface-hover);border:1px solid var(--border);border-radius:10px;padding:14px">
+          <strong style="font-size:0.85rem;color:var(--text-main);display:block;margin-bottom:6px">⚠️ اہم وضاحت</strong>
+          <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.6;margin:0">
+            اوپر دی گئی 18٪ شرح صرف ایک <strong>مثال</strong> ہے — ہر بینک کی اصل شرح مختلف ہوتی ہے، اس لیے حساب سے پہلے اپنے بینک کی موجودہ شرح ڈال لیں۔ یہ کیلکولیٹر کسی بینک کی پیشکش، منظوری یا مشورہ نہیں ہے۔ پروسیسنگ فیس، انشورنس اور دیگر بینک چارجز اس حساب میں شامل نہیں ہیں۔
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOL 9: RENT VS BUY CALCULATOR -->
+    <div id="toolPane_rentvsbuy" class="tool-pane" style="display:none">
+      <div class="tool-card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+          <div>
+            <h3 style="margin:0;font-size:1.2rem;font-weight:900;color:var(--text-main);display:flex;align-items:center;gap:8px">
+              <span>⚖️</span> <span>کرایہ بمقابلہ خریداری — کون سا سستا ہے؟ (Rent vs Buy Calculator Pakistan)</span>
+            </h3>
+            <span style="font-size:0.8rem;color:var(--text-muted)">Should you rent or buy a house in Islamabad / Rawalpindi? — کرایہ دینا بہتر ہے یا گھر خریدنا، حساب سے فیصلہ کریں</span>
+          </div>
+          <span class="badge" style="background:#eff6ff;color:#1e40af;font-weight:800;font-size:0.8rem">
+            ⚖️ موازنہ کریں
+          </span>
+        </div>
+
+        <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7;margin:0 0 16px 0">
+          اسلام آباد یا راولپنڈی میں گھر لینے سے پہلے یہ سوال سب کے ذہن میں آتا ہے — <strong>کرایہ بہتر ہے یا خریداری؟</strong> یہ مفت <strong>rent vs buy calculator</strong> آپ کے دیے گئے اعداد سے دونوں راستوں کی کل لاگت نکالتا ہے: کرایہ کی صورت میں آپ صرف کرایہ دیتے ہیں اور آخر میں کچھ نہیں بچتا، جبکہ خریداری میں قسطیں دے کر آخر میں گھر آپ کا ہو جاتا ہے۔
+        </p>
+
+        <!-- Inputs -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;margin-bottom:20px">
+          <div style="background:var(--surface);border:1.5px solid var(--primary);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--primary);display:block;margin-bottom:4px">🏠 پراپرٹی کی قیمت (PKR):</span>
+            <input type="number" id="rvbPrice" value="15000000" min="0" step="100000" oninput="calcRentVsBuy()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-hover)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🔑 ماہانہ کرایہ (Monthly Rent PKR):</span>
+            <input type="number" id="rvbRent" value="65000" min="0" step="1000" oninput="calcRentVsBuy()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">💰 پیشگی ادائیگی (Down Payment PKR):</span>
+            <input type="number" id="rvbDown" value="3000000" min="0" step="100000" oninput="calcRentVsBuy()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+            <button type="button" class="tool-chip-btn" style="margin-top:8px" onclick="setRvbDownPct(20)">20٪ مقرر کریں</button>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📈 قرض کی سالانہ شرح (Loan Rate %):</span>
+            <input type="number" id="rvbRate" value="18" min="0" max="40" step="0.25" oninput="calcRentVsBuy()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+            <span style="font-size:0.75rem;color:var(--text-muted)">مثال کے طور پر 18٪ — اپنے بینک کی اصل شرح ڈالیں</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📅 مدت (Tenure — Years):</span>
+            <input type="number" id="rvbYears" value="20" min="1" max="30" step="1" oninput="calcRentVsBuy()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📈 قیمت میں سالانہ اضافہ (Appreciation %/yr):</span>
+            <input type="number" id="rvbAppr" value="5" min="0" max="20" step="0.5" oninput="calcRentVsBuy()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🔑 کرایہ میں سالانہ اضافہ (Rent Increase %/yr):</span>
+            <input type="number" id="rvbRentInc" value="5" min="0" max="20" step="0.5" oninput="calcRentVsBuy()" style="width:100%;font-size:1.25rem;font-weight:900;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface)">
+          </div>
+        </div>
+
+        <!-- Verdict -->
+        <div id="rvbVerdict" style="background:#eff6ff;border:1.5px solid #1e40af;border-radius:10px;padding:16px;margin-bottom:16px;text-align:center;font-size:1.05rem;font-weight:900;color:#1e40af">
+          حساب کیا جا رہا ہے…
+        </div>
+
+        <!-- Results -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:14px;margin-bottom:16px">
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🔑 کل کرایہ (Total Rent Paid)</span>
+            <span id="rvbTotalRent" style="font-size:1.25rem;font-weight:900">PKR 0</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🏠 خریداری کی کل لاگت (Total Buying Cost)</span>
+            <span id="rvbTotalBuy" style="font-size:1.25rem;font-weight:900">PKR 0</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">📈 مدت کے آخر میں گھر کی قیمت (Home Value)</span>
+            <span id="rvbEndValue" style="font-size:1.25rem;font-weight:900">PKR 0</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🔑 کرایہ کی خالص لاگت (Net Cost — Renting)</span>
+            <span id="rvbNetRent" style="font-size:1.25rem;font-weight:900">PKR 0</span>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center">
+            <span style="font-size:0.82rem;font-weight:800;color:var(--text-main);display:block;margin-bottom:4px">🏠 خریداری کی خالص لاگت (Net Cost — Buying)</span>
+            <span id="rvbNetBuy" style="font-size:1.25rem;font-weight:900">PKR 0</span>
+          </div>
+        </div>
+
+        <!-- Assumptions -->
+        <div style="background:var(--surface-hover);border:1px solid var(--border);border-radius:10px;padding:14px">
+          <strong style="font-size:0.85rem;color:var(--text-main);display:block;margin-bottom:6px">⚠️ مفروضات — یہ موازنہ کیسے کیا گیا؟</strong>
+          <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.6;margin:0">
+            خریداری کی کل لاگت = پیشگی ادائیگی + پوری مدت کی ماہانہ قسطیں۔ مدت کے آخر میں قرض مکمل ادا ہو جاتا ہے، اس لیے گھر کی پوری قیمت آپ کی ملکیت بن جاتی ہے۔ خریداری کی خالص لاگت = کل لاگت − مدت کے آخر میں گھر کی قیمت۔ کرایہ کی خالص لاگت = مدت میں ادا کیا گیا کل کرایہ (آخر میں کچھ نہیں بچتا)۔ قرض کی شرح صرف مثال ہے، اپنے بینک کی اصل شرح ڈالیں۔ مرمت، ٹیکس، ٹرانسفر فیس اور دیگر اخراجات اس سادہ موازنے میں شامل نہیں ہیں — یہ مالی مشورہ نہیں ہے۔
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL: PRICE TRENDS & AREA GUIDES -->
+  <section class="panel" id="p-trends">
+    <div class="card">
+      <div class="card-header" style="border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:16px">
+        <div>
+          <div style="font-size:0.78rem;font-weight:800;color:var(--primary);text-transform:uppercase">Live Market Data — Dealo Listings</div>
+          <h3 class="card-title" style="margin-top:4px">
+            <span>📈</span> <span>پراپرٹی قیمت رجحانات — اسلام آباد و راولپنڈی (Property Price Trends)</span>
+          </h3>
+          <p style="margin:8px 0 0 0;font-size:0.88rem;color:var(--text-muted);line-height:1.6">
+            اسلام آباد اور راولپنڈی کی سوسائٹیوں میں پراپرٹی کی موجودہ مانگی گئی قیمتیں (asking prices) — یہ اعداد Dealo پر موجود <strong>لائیو لسٹنگز</strong> سے خودکار طریقے سے نکالے جاتے ہیں۔ ہر اعداد کے ساتھ نمونے کا سائز (sample size) لکھا ہے؛ جہاں کوئی لسٹنگ نہیں، وہاں صاف لکھا ہے کہ ابھی کوئی لسٹنگ نہیں ہے۔ کرایہ کی قیمتیں ماہانہ ہیں اور فروخت کی قیمتوں سے کبھی ملائی نہیں جاتیں۔
+          </p>
+        </div>
+      </div>
+
+      <!-- TRENDS_SUMMARY -->
+
+      <div id="trendsTableWrap" style="overflow-x:auto">
+        <!-- TRENDS_TABLE -->
+      </div>
+
+      <div style="background:var(--surface-hover);border:1px solid var(--border);border-radius:10px;padding:14px;margin-top:16px">
+        <strong style="font-size:0.85rem;color:var(--text-main);display:block;margin-bottom:6px">⚠️ یہ اعداد کیسے بنتے ہیں؟</strong>
+        <p style="font-size:0.82rem;color:var(--text-muted);line-height:1.6;margin:0">
+          اوسط (average) سادہ اوسط ہے — اس سوسائٹی کی دستیاب لسٹنگز کی مانگی گئی قیمتوں کا اوسط۔ ہر قطار میں لسٹنگز کی تعداد درج ہے؛ 1 لسٹنگ والی اوسط صرف اسی ایک لسٹنگ کی قیمت ہے، پورے علاقے کا بھاؤ نہیں۔ نئی لسٹنگز شامل ہوتے ہی یہ اعداد خودکار تبدیل ہو جاتے ہیں۔ یہ رجحانات کا اندازہ ہے، کسی پراپرٹی کی سرکاری قیمت یا مالی مشورہ نہیں۔
+        </p>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <a href="/properties" class="pri" style="text-decoration:none;font-size:0.85rem;padding:8px 14px;border-radius:10px;font-weight:800;display:inline-flex;align-items:center;gap:6px">🏡 لائیو پراپرٹیز دیکھیں</a>
+          <a href="/tools/area-converter" class="secondary" style="text-decoration:none;font-size:0.85rem;padding:8px 14px;border-radius:10px;font-weight:800;display:inline-flex;align-items:center;gap:6px">📏 ایریا کنورٹر</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL: AGENCY PROFILE -->
+  <section class="panel" id="p-agency">
+    <div class="card">
+      <!-- AGENCY_PROFILE -->
+    </div>
+  </section>
+
+  <!-- PANEL: FOR DEALERS -->
+  <section class="panel" id="p-dealers">
+    <div class="card">
+      <div style="text-align:center;padding:8px 0 4px">
+        <div style="font-size:2.2rem">🤝</div>
+        <h3 style="margin:6px 0 4px;font-size:1.4rem;font-weight:900">ڈیلرز کے لیے — مفت شامل ہوں</h3>
+        <p style="margin:0;font-size:0.95rem;color:var(--text-muted)">For Dealers — Join Dealo Free</p>
+      </div>
+      <p style="font-size:0.92rem;line-height:1.8;color:var(--text-muted)">Dealo اسلام آباد اور راولپنڈی کے پراپرٹی ڈیلرز کے لیے بنا ہے۔ کوئی فیس نہیں، کوئی ایپ انسٹال نہیں کرنی — سب کچھ WhatsApp پر ہوتا ہے۔ آپ کی لسٹنگز Dealo کی پبلک پراپرٹی سرچ پر نظر آئیں گی، اور خریدار خود آپ سے رابطہ کریں گے۔</p>
+
+      <div class="tool-grid">
+        <div class="tool-item" style="border-radius:14px">
+          <div class="tool-icon" style="font-size:1.6rem">🎯</div>
+          <h4 style="font-size:0.98rem;font-weight:900">مفت خریدار لیڈز — Free Buyer Leads</h4>
+          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7">Dealo کا AI آپ کی لسٹنگز کو حقیقی خریداروں کی ضروریات سے میچ کرتا ہے۔ میچ ملتے ہی لیڈ آپ تک پہنچتی ہے — کوئی اشتہار، کوئی فیس نہیں۔</p>
+        </div>
+        <div class="tool-item" style="border-radius:14px">
+          <div class="tool-icon" style="font-size:1.6rem">🏡</div>
+          <h4 style="font-size:0.98rem;font-weight:900">مفت لسٹنگز — Free Listings</h4>
+          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7">اپنی پراپرٹیز مفت لسٹ کریں — وہ <a href="/properties" style="color:var(--accent);font-weight:700">/properties</a> سرچ پر نظر آئیں گی، فلٹرز، قیمت اور سوسائٹی کے ساتھ۔</p>
+        </div>
+        <div class="tool-item" style="border-radius:14px">
+          <div class="tool-icon" style="font-size:1.6rem">🌐</div>
+          <h4 style="font-size:0.98rem;font-weight:900">مفت ایجنسی پیج — Free Agency Page</h4>
+          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7">آپ کا اپنا ایجنسی پیج — نام، علاقے، فون/WhatsApp اور آپ کی لائیو لسٹنگز، ایک ہی جگہ۔ خریدار کو شیئر کرنے کے لیے ایک لنک۔</p>
+        </div>
+        <div class="tool-item" style="border-radius:14px">
+          <div class="tool-icon" style="font-size:1.6rem">✅</div>
+          <h4 style="font-size:0.98rem;font-weight:900">تصدیق شدہ ڈیلر بیج — Verified Dealer Badge</h4>
+          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7">تصدیق کے بعد آپ کی لسٹنگز اور ایجنسی پیج پر Verified Dealer بیج لگتا ہے — خریدار کا اعتماد بڑھتا ہے۔</p>
+        </div>
+        <div class="tool-item" style="border-radius:14px">
+          <div class="tool-icon" style="font-size:1.6rem">💬</div>
+          <h4 style="font-size:0.98rem;font-weight:900">WhatsApp فرسٹ — WhatsApp-First Workflow</h4>
+          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7">کوئی نیا سافٹ ویئر سیکھنے کی ضرورت نہیں۔ کیٹلاگ، پروپوزل اور کلائنٹ فالو اپ — سب WhatsApp پر، ایک کلک میں۔</p>
+        </div>
+        <div class="tool-item" style="border-radius:14px">
+          <div class="tool-icon" style="font-size:1.6rem">📈</div>
+          <h4 style="font-size:0.98rem;font-weight:900">قیمت رجحانات — Price Trends</h4>
+          <p style="font-size:0.88rem;color:var(--text-muted);line-height:1.7">اپنی سوسائٹی کی لائیو اوسط قیمتیں <a href="/price-trends" style="color:var(--accent);font-weight:700">/price-trends</a> پر دیکھیں اور کلائنٹس کو درست مشورہ دیں۔</p>
+        </div>
+      </div>
+
+      <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:16px;margin-top:16px">
+        <h4 style="margin:0 0 8px 0;font-size:1rem;font-weight:900">شامل ہونے کا طریقہ — How to Join (3 آسان مراحل)</h4>
+        <ol style="margin:0;padding-inline-start:20px;font-size:0.9rem;line-height:1.9;color:#1e3a5f">
+          <li><strong>WhatsApp پر پیغام بھیجیں</strong> — نیچے والے بٹن سے، اپنی ایجنسی کا نام اور علاقہ لکھ کر۔</li>
+          <li><strong>تصدیق</strong> — ہم آپ کی تفصیلات چیک کر کے آپ کا ایجنسی پیج اور Verified بیج بناتے ہیں۔</li>
+          <li><strong>لسٹنگز شروع کریں</strong> — اپنی پراپرٹیز بھیجیں؛ وہ پبلک سرچ پر آ جائیں گی اور لیڈز آنا شروع ہو جائیں گی۔</li>
+        </ol>
+      </div>
+
+      <div style="text-align:center;margin-top:20px">
+        <a href="https://wa.me/923215873665?text=Assalam-o-Alaikum%2C%20main%20Dealo%20par%20dealer%20ke%20tor%20par%20muft%20shamil%20hona%20chahta%20hoon.%20Meri%20agency%3A%20%5Bapna%20naam%20likhein%5D%2C%20Ilaqa%3A%20%5Bsociety%20ka%20naam%5D" target="_blank" style="text-decoration:none;font-size:1rem;padding:14px 28px;border-radius:12px;font-weight:900;display:inline-flex;align-items:center;gap:8px;background:#10b981;color:#fff">💬 WhatsApp پر مفت شامل ہوں — Join Free</a>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin:10px 0 0 0">شامل ہونے کی کوئی فیس نہیں۔ کوئی فارم نہیں بھرنا — صرف ایک WhatsApp پیغام۔</p>
       </div>
     </div>
   </section>
@@ -10062,7 +10334,7 @@ let marlaSqFtStandard = 225; // 225 (DHA/Bahria/Gulberg/B-17), 250 (CDA), 272.25
 
 function switchToolSubTab(tabName) {
   currentToolSubTab = tabName;
-  const tabs = ["fbr", "marla", "transfer", "construction", "installment", "formatter", "area"];
+  const tabs = ["fbr", "marla", "transfer", "construction", "installment", "formatter", "area", "emi", "rentvsbuy"];
   tabs.forEach(t => {
     const btn = $("toolSubBtn_" + t);
     const pane = $("toolPane_" + t);
@@ -10075,6 +10347,8 @@ function switchToolSubTab(tabName) {
   else if (tabName === "construction") calcConstructionCost();
   else if (tabName === "installment") calcInstallmentSchedule();
   else if (tabName === "area") calcAreaFrom("marla");
+  else if (tabName === "emi") calcEmi();
+  else if (tabName === "rentvsbuy") calcRentVsBuy();
 }
 
 function formatPKR(num) {
@@ -10290,6 +10564,100 @@ function setAreaPreset(marla) {
     el.value = marla;
     calcAreaFrom("marla");
   }
+}
+
+// 8. HOME LOAN EMI CALCULATOR
+// EMI = P * r * (1+r)^n / ((1+r)^n - 1), r = annualRate / 12 / 100, n = years * 12
+// Rate 0 => EMI = P / n. The default rate is an EXAMPLE only, not a bank offer.
+function calcEmi() {
+  const P = Math.max(0, parseFloat($("emiLoan").value) || 0);
+  const annualRate = Math.max(0, parseFloat($("emiRate").value) || 0);
+  const years = Math.max(1, parseFloat($("emiYears").value) || 1);
+  const n = Math.round(years * 12);
+  const r = annualRate / 12 / 100;
+  let emi;
+  if (r === 0) {
+    emi = P / n;
+  } else {
+    const pow = Math.pow(1 + r, n);
+    emi = (P * r * pow) / (pow - 1);
+  }
+  const totalPayment = emi * n;
+  const totalInterest = Math.max(0, totalPayment - P);
+  if ($("emiMonthly")) $("emiMonthly").textContent = "PKR " + formatPKR(emi);
+  if ($("emiTotalInterest")) $("emiTotalInterest").textContent = "PKR " + formatPKR(totalInterest);
+  if ($("emiTotalPayment")) $("emiTotalPayment").textContent = "PKR " + formatPKR(totalPayment);
+}
+
+function setEmiPreset(loan, years) {
+  if ($("emiLoan")) $("emiLoan").value = loan;
+  if ($("emiYears")) $("emiYears").value = years;
+  calcEmi();
+}
+
+function setEmiYears(years) {
+  if ($("emiYears")) $("emiYears").value = years;
+  calcEmi();
+}
+
+// 9. RENT VS BUY CALCULATOR (simplified comparison)
+// Renting: total rent = sum of monthly rent growing annually.
+// Buying: total cost = down payment + EMI x months; loan fully repaid at end
+// of tenure, so ending home value is full equity. Net buying cost =
+// total buying cost - ending home value. Net renting cost = total rent paid.
+function calcRentVsBuy() {
+  const price = Math.max(0, parseFloat($("rvbPrice").value) || 0);
+  const rent0 = Math.max(0, parseFloat($("rvbRent").value) || 0);
+  const down = Math.max(0, Math.min(price, parseFloat($("rvbDown").value) || 0));
+  const annualRate = Math.max(0, parseFloat($("rvbRate").value) || 0);
+  const years = Math.max(1, parseFloat($("rvbYears").value) || 1);
+  const appr = Math.max(0, parseFloat($("rvbAppr").value) || 0) / 100;
+  const rentInc = Math.max(0, parseFloat($("rvbRentInc").value) || 0) / 100;
+
+  // Total rent paid over the horizon (rent grows once a year)
+  let totalRent = 0;
+  for (let y = 0; y < years; y++) {
+    totalRent += rent0 * 12 * Math.pow(1 + rentInc, y);
+  }
+
+  // EMI on the loan part (price - down payment)
+  const loan = Math.max(0, price - down);
+  const n = Math.round(years * 12);
+  const r = annualRate / 12 / 100;
+  let emi;
+  if (loan === 0) emi = 0;
+  else if (r === 0) emi = loan / n;
+  else {
+    const pow = Math.pow(1 + r, n);
+    emi = (loan * r * pow) / (pow - 1);
+  }
+  const totalBuy = down + emi * n;
+  const endValue = price * Math.pow(1 + appr, years);
+  const netRent = totalRent;
+  const netBuy = totalBuy - endValue;
+
+  if ($("rvbTotalRent")) $("rvbTotalRent").textContent = "PKR " + formatPKR(totalRent);
+  if ($("rvbTotalBuy")) $("rvbTotalBuy").textContent = "PKR " + formatPKR(totalBuy);
+  if ($("rvbEndValue")) $("rvbEndValue").textContent = "PKR " + formatPKR(endValue);
+  if ($("rvbNetRent")) $("rvbNetRent").textContent = "PKR " + formatPKR(netRent);
+  if ($("rvbNetBuy")) $("rvbNetBuy").textContent = "PKR " + formatPKR(netBuy);
+  const verdict = $("rvbVerdict");
+  if (verdict) {
+    const diff = Math.abs(netBuy - netRent);
+    if (netBuy < netRent) {
+      verdict.textContent = "✅ خریداری سستی ہے — خالص لاگت کرایہ سے PKR " + formatPKR(diff) + " کم ہے (" + years + " سال میں)۔";
+    } else if (netRent < netBuy) {
+      verdict.textContent = "✅ کرایہ سستا ہے — خالص لاگت خریداری سے PKR " + formatPKR(diff) + " کم ہے (" + years + " سال میں)۔";
+    } else {
+      verdict.textContent = "⚖️ دونوں برابر ہیں — خالص لاگت ایک جیسی ہے۔";
+    }
+  }
+}
+
+function setRvbDownPct(pct) {
+  const price = Math.max(0, parseFloat($("rvbPrice").value) || 0);
+  if ($("rvbDown")) $("rvbDown").value = Math.round((price * pct) / 100);
+  calcRentVsBuy();
 }
 
 // 3. SOCIETY TRANSFER EXPENSE & COMMISSION SPLIT
