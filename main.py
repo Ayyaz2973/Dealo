@@ -4318,6 +4318,54 @@ SOCIETIES_SEO = {
         "desc": "Houses, portions, and shops in PWD Housing Scheme. AI lead matching and WhatsApp client proposals for PWD and Pakistan Town property dealers.",
         "keywords": "PWD Housing Scheme, PWD Road, Pakistan Town, Police Foundation, Real Estate CRM",
     },
+    "e-11-islamabad": {
+        "name": "E-11 Islamabad (Margalla Hills)",
+        "name_ur": "ای 11 اسلام آباد (مارگلہ ہلز)",
+        "desc": "Houses, apartments, and commercial property in E-11 Islamabad near Margalla Hills. AI lead matching and WhatsApp catalogs for E-11 property dealers.",
+        "keywords": "E-11 Islamabad, Margalla Hills, E-11 houses, Islamabad Real Estate CRM",
+    },
+    "g-11-islamabad": {
+        "name": "G-11 Islamabad",
+        "name_ur": "جی 11 اسلام آباد",
+        "desc": "Houses, flats, and shops in G-11 Islamabad. AI lead scoring and WhatsApp client proposals for G-11 brokers and agencies.",
+        "keywords": "G-11 Islamabad, G-11 Markaz, G-11 houses, CDA sectors, Real Estate CRM",
+    },
+    "i-8-markaz-islamabad": {
+        "name": "I-8 Markaz Islamabad",
+        "name_ur": "آئی 8 مرکز اسلام آباد",
+        "desc": "Commercial and residential property in I-8 Markaz Islamabad. AI inventory clipper and WhatsApp proposals for I-8 property consultants.",
+        "keywords": "I-8 Markaz Islamabad, I-8 commercial, I-8 property, Islamabad Real Estate CRM",
+    },
+    "chaklala-scheme-3-rawalpindi": {
+        "name": "Chaklala Scheme III Rawalpindi",
+        "name_ur": "چکلالہ سکیم III راولپنڈی",
+        "desc": "Houses and plots in Chaklala Scheme III Rawalpindi. AI lead matching and WhatsApp catalog sharing for Chaklala property dealers.",
+        "keywords": "Chaklala Scheme 3, Chaklala Scheme III, Rawalpindi houses, Real Estate CRM",
+    },
+    "satellite-town-rawalpindi": {
+        "name": "Satellite Town Rawalpindi",
+        "name_ur": "سیٹلائٹ ٹاؤن راولپنڈی",
+        "desc": "Houses, shops, and offices in Satellite Town Rawalpindi. AI follow-ups and WhatsApp proposals for Satellite Town realtors.",
+        "keywords": "Satellite Town Rawalpindi, Satellite Town houses, Rawalpindi property, Real Estate CRM",
+    },
+    "dha-valley-islamabad": {
+        "name": "DHA Valley Islamabad",
+        "name_ur": "ڈی ایچ اے ویلی اسلام آباد",
+        "desc": "Plots and houses in DHA Valley Islamabad. AI lead scoring and WhatsApp client proposals for DHA Valley dealers.",
+        "keywords": "DHA Valley Islamabad, DHA Valley plots, DHA Valley houses, Real Estate CRM",
+    },
+    "bahria-enclave-islamabad": {
+        "name": "Bahria Enclave Islamabad",
+        "name_ur": "بحریہ انکلیو اسلام آباد",
+        "desc": "Houses, plots, and apartments in Bahria Enclave Islamabad. AI matching and WhatsApp catalogs for Bahria Enclave property consultants.",
+        "keywords": "Bahria Enclave Islamabad, Bahria Enclave plots, Bahria Enclave houses, Real Estate CRM",
+    },
+    "park-view-city-islamabad": {
+        "name": "Park View City Islamabad",
+        "name_ur": "پارک ویو سٹی اسلام آباد",
+        "desc": "Houses and plots in Park View City Islamabad. AI lead matching and WhatsApp proposals for Park View City dealers.",
+        "keywords": "Park View City Islamabad, Park View City plots, Park View City houses, Real Estate CRM",
+    },
 }
 
 
@@ -4430,13 +4478,13 @@ def sitemap():
     urls = [
         """  <url>
     <loc>https://dealo.yoursmarttoolkit.com/</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>""",
         """  <url>
     <loc>https://dealo.yoursmarttoolkit.com/tools</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>"""
@@ -4444,7 +4492,7 @@ def sitemap():
     for slug in SOCIETIES_SEO.keys():
         urls.append(f"""  <url>
     <loc>https://dealo.yoursmarttoolkit.com/society/{slug}</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-07</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>""")
